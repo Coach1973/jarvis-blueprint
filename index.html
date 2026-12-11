@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>大樹教練・賈維斯聯動系統藍圖與體驗原型</title>
+  <meta property="og:title" content="大樹教練・賈維斯聯動系統藍圖與體驗原型" />
+  <meta property="og:description" content="不用貼網址、不用講術語——動嘴說一句模糊的話，系統先跳出視覺卡片確認「是這個嗎？」，點一下自動牽一髮動全身、即時回報進度。" />
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --surface: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --placeholder: #94a3b8;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --primary-fg: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-fg: #1e293b;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+      --glow: 0 0 0 2px rgba(29, 78, 216, 0.16);
+    }
+
+    body.dark {
+      --bg: #070d1a;
+      --card: #0f172a;
+      --surface: #162036;
+      --border: #233354;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --placeholder: #64748b;
+      --primary: #38bdf8;
+      --primary-hover: #0ea5e9;
+      --primary-soft: rgba(56, 189, 248, 0.12);
+      --primary-fg: #04121f;
+      --secondary: #1e293b;
+      --secondary-fg: #cbd5e1;
+      --success: #34d399;
+      --success-soft: rgba(52, 211, 153, 0.12);
+      --warning: #fbbf24;
+      --warning-soft: rgba(251, 191, 36, 0.12);
+      --shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+      --glow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .theme-btn {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .theme-btn:hover { border-color: var(--primary); }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      display: inline-block;
+      animation: pulseDot 1.6s ease-in-out infinite;
+    }
+    .dot-primary { background: var(--primary); }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.25); }
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(22px, 3vw, 28px);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+    }
+    h2 { margin: 0 0 6px; font-size: 18px; line-height: 1.4; }
+    h3 { margin: 0 0 6px; font-size: 16px; line-height: 1.4; }
+    .subtitle {
+      margin: 0;
+      font-size: 15px;
+      color: var(--muted);
+      max-width: 660px;
+    }
+    .muted { color: var(--muted); font-size: 13px; margin: 0; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(84px, 1fr));
+      gap: 10px;
+    }
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+    .stat-val { font-size: 20px; font-weight: 800; line-height: 1.2; }
+    .stat-val.primary { color: var(--primary); }
+    .stat-val.success { color: var(--success); }
+    .stat-lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-top: 16px;
+      margin-top: 16px;
+      border-top: 1px solid var(--border);
+      -webkit-overflow-scrolling: touch;
+    }
+    .tab-btn {
+      white-space: nowrap;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .tab-btn:hover { border-color: var(--primary); }
+    .tab-btn[data-active="true"] {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+    }
+
+    .hidden { display: none !important; }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 14px 0;
+    }
+    .chip {
+      padding: 9px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.18s ease;
+    }
+    .chip:hover {
+      border-color: var(--primary);
+      box-shadow: var(--glow);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .text-input {
+      flex: 1 1 260px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+    }
+    .text-input:focus {
+      border-color: var(--primary);
+      box-shadow: var(--glow);
+    }
+    .text-input::placeholder { color: var(--placeholder); }
+
+    .btn-primary {
+      padding: 12px 20px;
+      border-radius: 12px;
+      border: none;
+      background: var(--primary);
+      color: var(--primary-fg);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.18s ease, opacity 0.18s ease;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary:disabled { opacity: 0.65; cursor: default; }
+
+    .btn-ghost {
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-ghost:hover { border-color: var(--primary); }
+
+    .stage-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 820px) {
+      .stage-grid { grid-template-columns: 1fr; }
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .status-tag {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--secondary);
+      color: var(--secondary-fg);
+    }
+
+    .chat-box { display: flex; flex-direction: column; gap: 12px; }
+    .bubble-coach {
+      align-self: flex-end;
+      max-width: 88%;
+      background: var(--primary);
+      color: var(--primary-fg);
+      padding: 11px 16px;
+      border-radius: 18px 18px 4px 18px;
+      font-size: 15px;
+      font-weight: 500;
+    }
+    .bubble-jarvis {
+      align-self: flex-start;
+      max-width: 94%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 11px 16px;
+      border-radius: 18px 18px 18px 4px;
+      font-size: 14px;
+    }
+
+    .confirm-card {
+      border: 2px solid var(--primary);
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: var(--glow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .confirm-top {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .icon-box {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      flex-shrink: 0;
+    }
+    .confirm-meta { font-size: 12px; color: var(--muted); }
+    .confirm-title { font-size: 16px; font-weight: 800; margin: 4px 0 2px; }
+
+    .preview-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.45s ease;
+    }
+
+    .step-list { display: flex; flex-direction: column; gap: 10px; }
+    .step-item {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      transition: all 0.25s ease;
+    }
+    .step-item.active { border-color: var(--primary); box-shadow: var(--glow); }
+    .step-item.done { border-color: var(--success); background: var(--success-soft); }
+    .step-title { font-size: 13px; font-weight: 700; }
+    .step-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .step-item.done .step-sub { color: var(--success); font-weight: 600; }
+
+    .done-banner {
+      border: 1.5px solid var(--success);
+      background: var(--success-soft);
+      border-radius: 16px;
+      padding: 14px 16px;
+      font-size: 14px;
+    }
+    .done-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--success);
+      margin-bottom: 4px;
+    }
+
+    /* Tab 2: 5 Threads */
+    .thread-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+    @media (max-width: 860px) {
+      .thread-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .thread-btn {
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .thread-btn:hover { border-color: var(--primary); }
+    .thread-btn[data-active="true"] {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+    }
+    .thread-btn .t-icon { font-size: 22px; margin-bottom: 6px; }
+    .thread-btn .t-name { font-size: 15px; font-weight: 800; }
+    .thread-btn .t-sub { font-size: 12px; opacity: 0.85; margin-top: 2px; }
+
+    .domino-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+    }
+    @media (max-width: 820px) {
+      .domino-grid { grid-template-columns: 1fr; }
+    }
+    .domino-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .domino-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .num-circle {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: var(--primary-fg);
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Tab 3: Diagnosis & Plan */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 760px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
+    .list-clean {
+      list-style: none;
+      padding: 0;
+      margin: 12px 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .list-clean li {
+      display: flex;
+      gap: 10px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .list-clean strong { color: var(--text); }
+
+    .blocks-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 14px;
+    }
+    @media (max-width: 820px) {
+      .blocks-grid { grid-template-columns: 1fr; }
+    }
+    .block-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .block-card.first {
+      border-color: var(--primary);
+      box-shadow: var(--glow);
+    }
+    .block-foot {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Header -->
+    <header class="card">
+      <div class="header-top">
+        <div style="flex: 1 1 460px;">
+          <div class="badge-row">
+            <span class="pill"><span class="dot"></span> 盤點完成：7,526 筆歷史對話 ＋ 9 個月原話 ＋ 8 大系統</span>
+            <button type="button" id="theme-toggle" class="theme-btn">🌙 切換賈維斯夜間模式</button>
+          </div>
+          <h1>大樹教練・賈維斯聯動系統藍圖</h1>
+          <p class="subtitle">
+            不用貼網址、不用講術語、不用每件事重複提醒——動嘴說一句模糊的話，系統先跳出視覺卡片確認「是這個嗎？」，您點一下就自動「牽一髮動全身」，並即時回報每一步進度。
+          </p>
+        </div>
+
+        <div class="stats">
+          <div class="stat-box">
+            <div class="stat-val primary">75%</div>
+            <div class="stat-lbl">地基已完成</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val">5 條</div>
+            <div class="stat-lbl">核心脈絡</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val success">3 塊</div>
+            <div class="stat-lbl">補齊積木</div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="tabs" aria-label="功能分頁">
+        <button type="button" class="tab-btn" data-tab="sim" data-active="true">① 親手體驗：動嘴跳確認卡</button>
+        <button type="button" class="tab-btn" data-tab="map" data-active="false">② 五條脈絡：牽一髮動全身</button>
+        <button type="button" class="tab-btn" data-tab="plan" data-active="false">③ 系統體檢與 3 塊施工積木</button>
+      </nav>
+    </header>
+
+    <!-- TAB 1 -->
+    <section id="panel-sim">
+      <div class="card">
+        <h2>試試看：像平常講話一樣，不貼網址直接下指令</h2>
+        <p class="muted">點下面任一句您平常會說的模糊口語（或自己打一句試試），直接體驗賈維斯「先看懂 → 跳出視覺確認卡 → 點一下連鎖執行＋即時進度條」的手感。</p>
+
+        <div class="chips">
+          <button type="button" class="chip" data-scenario="tut">🎙️「昨天那個校友會頁面，幫我把播放鈕調到正中間」</button>
+          <button type="button" class="chip" data-scenario="bigtree">🎙️「大樹小講下個月加一場台中場，幫我全部處理好」</button>
+          <button type="button" class="chip" data-scenario="zhenxin">🎙️「真鑫這週來賓 6 位、一對一 18 次，幫我更新」</button>
+          <button type="button" class="chip" data-scenario="yellow">🎙️「今天哪裡亮黃燈？可以自己修的先幫我修一修」</button>
+        </div>
+
+        <form id="sim-form" class="input-row">
+          <input id="sim-input" class="text-input" type="text" placeholder="或直接輸入一句話，例如：幫我把公益路跑那頁收進大樹入口..." />
+          <button type="submit" class="btn-primary">送出給賈維斯</button>
+        </form>
+      </div>
+
+      <div class="stage-grid">
+        <div class="card" style="margin-bottom:0;">
+          <div class="panel-head">
+            <span style="display:flex;align-items:center;gap:8px;"><span class="dot dot-primary"></span> 賈維斯總櫃檯・即時回應</span>
+            <span id="sim-badge" class="status-tag">待命中</span>
+          </div>
+          <div id="sim-chat" class="chat-box"></div>
+        </div>
+
+        <div class="card" style="margin-bottom:0;">
+          <div class="panel-head">
+            <span>⚡ 牽一髮動全身・即時連動進度</span>
+            <span id="sim-pct" class="status-tag">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="sim-bar" class="progress-fill"></div>
+          </div>
+          <div id="sim-steps" class="step-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2 -->
+    <section id="panel-map" class="hidden">
+      <div class="card">
+        <h2>從 7,526 則對話提煉出的「五條生命脈絡」</h2>
+        <p class="muted">您過去做的所有工具與網站其實都不是零散的，全部都屬於下面這 5 條脈絡。點選任一條，一眼看懂它「牽一髮動全身」該怎麼自動連動：</p>
+        <div id="thread-selector" class="thread-grid"></div>
+      </div>
+      <div id="thread-detail" class="card"></div>
+    </section>
+
+    <!-- TAB 3 -->
+    <section id="panel-plan" class="hidden">
+      <div class="two-col">
+        <div class="card" style="margin-bottom:0;">
+          <h2>✅ 您已經打好的 75% 硬地基</h2>
+          <ul class="list-clean">
+            <li><span style="color:var(--success);font-weight:800;">●</span><span><strong>記憶與心法齊全</strong>：特助 21 守則、220+ 個試金石血淚案例、202 條自動提醒反射、7,526 筆對話檢索。</span></li>
+            <li><span style="color:var(--success);font-weight:800;">●</span><span><strong>大樹大腦已收齊</strong>：兩個帳號共 2,157 份資料（約 3,170 萬字）與 175 筆錄音已集中備份。</span></li>
+            <li><span style="color:var(--success);font-weight:800;">●</span><span><strong>專案卡已起步</strong>：已經建好 16 張核心專案卡（大樹小講、BNI、結繩、百人導師等）。</span></li>
+            <li><span style="color:var(--success);font-weight:800;">●</span><span><strong>賈維斯總櫃檯已上線</strong>：賈維斯星球網頁已能看黃燈並背景派工給 Mac 軍師。</span></li>
+          </ul>
+        </div>
+
+        <div class="card" style="margin-bottom:0;">
+          <h2>🔍 為什麼還不像賈維斯？4 個真正卡點</h2>
+          <ul class="list-clean">
+            <li><span style="color:var(--warning);font-weight:800;">1.</span><span><strong>地圖不全，逼您貼網址</strong>：16 張專案卡還沒收進幾十個策展頁與近期作品，說「昨天那個網頁」系統找不到。</span></li>
+            <li><span style="color:var(--warning);font-weight:800;">2.</span><span><strong>缺視覺確認卡</strong>：要嘛一直問您網址，要嘛猜錯頁面直接亂改（例如把儀表板加到錯的頁面）。</span></li>
+            <li><span style="color:var(--warning);font-weight:800;">3.</span><span><strong>發布各自為政，常漏收錄</strong>：Mac、聯想、Muse、雲端各做各的，沒有走同一個「發布必自動收錄進大樹入口」的總閘門。</span></li>
+            <li><span style="color:var(--warning);font-weight:800;">4.</span><span><strong>執行像黑盒子</strong>：下令後只看到「處理中」，不知道現在跑到第幾步、有沒有卡住。</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🧱 不推翻重做：補齊這 3 塊積木，系統就活起來</h2>
+        <p class="muted">完全沿用您現有的「賈維斯星球＋專案卡＋大樹入口＋背景軍師」，只加這三塊關鍵零件，每塊都短小精悍、做完馬上可測：</p>
+
+        <div class="blocks-grid">
+          <div class="block-card first">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="pill" style="background:var(--primary);color:var(--primary-fg);">第 1 塊積木（先做）</span>
+              <span class="muted">約 1～2 天</span>
+            </div>
+            <h3>活的「宇宙總名冊」</h3>
+            <p class="muted" style="font-size:14px;">
+              自動把 16 張專案卡 ＋ 37 個大樹入口 ＋ 所有策展頁與活動頁，合併成同一份「活名冊」，記住每個東西的<strong>中文暱稱、最近改過的時間、縮圖、關聯系統</strong>。以後只說「昨天那個校友會」，系統 1 秒就鎖定。
+            </p>
+            <div class="block-foot"><strong>完成體感：</strong>從此不用翻網址貼給 AI。</div>
+          </div>
+
+          <div class="block-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="status-tag">第 2 塊積木</span>
+              <span class="muted">約 2～3 天</span>
+            </div>
+            <h3>「是這個嗎？」確認卡＋進度條</h3>
+            <p class="muted" style="font-size:14px;">
+              升級您現有的「賈維斯星球總櫃檯」：聽到模糊口令先跳出<strong>帶縮圖的確認卡</strong>（一鍵點確認或換下一個）；開工後每完成一步就回傳進度（1/4 → 4/4），不再空白或讓您乾等。
+            </p>
+            <div class="block-foot"><strong>完成體感：</strong>點一下就開工，進度一目了然。</div>
+          </div>
+
+          <div class="block-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="status-tag">第 3 塊積木</span>
+              <span class="muted">約 2～3 天</span>
+            </div>
+            <h3>「一鍵五連動」總閘門</h3>
+            <p class="muted" style="font-size:14px;">
+              把「發布新作品／加新活動／更新分會數據」收斂到同一條自動流水線：不管是 Mac、聯想、Muse 或雲端做的東西，一通過總閘門就<strong>自動自檢 → 上線 → 寫進大樹入口與總覽 → 更新總名冊 → 通知群組</strong>。
+            </p>
+            <div class="block-foot"><strong>完成體感：</strong>改一處、五處同步，永不漏收。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      大樹教練・頂級特助系統｜賈維斯聯動藍圖互動原型（2026-12）
+    </footer>
+  </div>
+
+  <script>
+    // Theme toggle
+    const themeBtn = document.getElementById('theme-toggle');
+    themeBtn.addEventListener('click', () => {
+      document.body.classList.toggle('dark');
+      const isDark = document.body.classList.contains('dark');
+      themeBtn.textContent = isDark ? '☀️ 切換明亮閱讀模式' : '🌙 切換賈維斯夜間模式';
+    });
+
+    // Tabs
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const panels = {
+      sim: document.getElementById('panel-sim'),
+      map: document.getElementById('panel-map'),
+      plan: document.getElementById('panel-plan')
+    };
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        tabBtns.forEach(b => b.dataset.active = (b.dataset.tab === target) ? 'true' : 'false');
+        Object.entries(panels).forEach(([k, el]) => el.classList.toggle('hidden', k !== target));
+      });
+    });
+
+    // Simulator Data
+    const SCENARIOS = {
+      tut: {
+        coachSay: '昨天那個校友會頁面，幫我把播放鈕調到正中間',
+        jarvisIntro: '教練，我從「最近改過的頁面」幫您找到最符合的目標，您要改的是這個嗎？',
+        candidates: [
+          {
+            title: '南應大校友會第 10 屆直式 EDM（tut10-edm）',
+            tag: '作品與策展脈絡',
+            lastTouch: '上次修改：近期（曾調整主題曲播放按鈕）',
+            previewIcon: '🎵',
+            previewDesc: '兩排人物頭像＋中間陽光區「校友會主題曲搶先聽」按鈕',
+            actionNote: '自動把播放按鈕置中對齊，並同步檢查橫式版（tutteam10）要不要一起對齊。'
+          },
+          {
+            title: '南應大校友會第 10 屆橫式主題頁（tutteam10）',
+            tag: '作品與策展脈絡',
+            lastTouch: '上次修改：近期（含中段主題曲區塊）',
+            previewIcon: '🎓',
+            previewDesc: '理監事介紹與校友會主題曲完整頁',
+            actionNote: '改這頁時會同步確認直式 EDM 版本是否一致。'
+          }
+        ],
+        steps: [
+          { label: '讀取最新版網頁檔案（不覆蓋您剛改好的內容）', ripple: '避免改壞舊版' },
+          { label: '調整播放按鈕至正中間陽光位置，並補齊手機版寬度', ripple: '桌機＋手機同步檢查' },
+          { label: '自動跑版面自檢（確認照片沒拉扁、字體沒跑版）', ripple: '品質閘門自動把關' },
+          { label: '推上正式站 ＋ 更新宇宙總名冊時間戳 ＋ Telegram 通知您', ripple: '牽一髮動全身收尾' }
+        ],
+        doneMsg: '教練，已改好上線！「南應大校友會 EDM」的播放鈕已經移到陽光正中間，手機和電腦都檢查過沒跑版。要不要我也順手幫橫式版（tutteam10）一起對齊？'
+      },
+      bigtree: {
+        coachSay: '大樹小講下個月加一場台中場，幫我全部處理好',
+        jarvisIntro: '教練，已鎖定「大樹小講」全連動專案！確認是這一套要加場嗎？',
+        candidates: [
+          {
+            title: '大樹小講（活動與開課總系統）',
+            tag: '活動與開課脈絡',
+            lastTouch: '目前活動池：14 筆活動，已接通報名與即時通知群',
+            previewIcon: '🌳',
+            previewDesc: '大樹小講官網場次卡 ＋ 線上報名頁 ＋ 即時簽到名單',
+            actionNote: '加一場會自動連動 5 個地方：報名表、資料庫、行程總表、大樹入口、前一天提醒。'
+          },
+          {
+            title: 'AI 微論壇（台中場系列）',
+            tag: '活動與開課脈絡',
+            lastTouch: '台中微論壇專屬報名站',
+            previewIcon: '🚀',
+            previewDesc: 'AI 微論壇台中專屬活動頁',
+            actionNote: '若要開在 AI 微論壇系列可點這裡切換。'
+          }
+        ],
+        steps: [
+          { label: '在活動資料庫建立「大樹小講・台中場」新場次', ripple: '報名後台自動就位' },
+          { label: '更新大樹小講官網卡片 ＋ 生成專屬一頁式報名連結', ripple: '頁面與報名表單對齊' },
+          { label: '自動寫入「教練行程總表」＋ 排好活動前 1 天自動提醒', ripple: '行程與提醒聯動' },
+          { label: '自動收錄進「大樹入口與作品總覽」＋ 發確認通知到 Telegram', ripple: '從此不漏收錄' }
+        ],
+        doneMsg: '教練，「大樹小講・台中場」5 個地方全部連動完成！場次頁已顯示、報名表已通、行程表與前一天提醒也排好了，並已自動收錄在大樹入口第一筆。'
+      },
+      zhenxin: {
+        coachSay: '真鑫這週來賓 6 位、一對一 18 次，幫我更新',
+        jarvisIntro: '教練，我幫您鎖定了真鑫分會本週的戰情儀表板，確認直接寫入嗎？',
+        candidates: [
+          {
+            title: 'BNI 真鑫分會・每週戰情儀表板',
+            tag: 'BNI 分會與人脈脈絡',
+            lastTouch: '本週週次待填入最新數據',
+            previewIcon: '📊',
+            previewDesc: '真鑫分會來賓、一對一、咖啡會議成長曲線與排行榜',
+            actionNote: '寫入後立即重算本週趨勢圖，並同步產出幹部鼓勵短文。'
+          }
+        ],
+        steps: [
+          { label: '核對真鑫分會本週週次記錄（自動建立本週欄位）', ripple: '防寫錯週次' },
+          { label: '寫入來賓 6 位 ＋ 一對一 18 次進分會資料庫', ripple: '儀表板即時更新' },
+          { label: '驗證首頁數字與趨勢曲線真的正確顯示', ripple: '眼見為憑不盲報' },
+          { label: '產出 3 行分會幹部可用摘要，傳到您 Telegram', ripple: '舉一反三順手給文案' }
+        ],
+        doneMsg: '教練，真鑫分會本週數據已更新並驗收完成（來賓 6 位、一對一 18 次），曲線圖已同步刷新，也順手幫您整理好 3 行可以轉給幹部的鼓勵短文！'
+      },
+      yellow: {
+        coachSay: '今天哪裡亮黃燈？可以自己修的先幫我修一修',
+        jarvisIntro: '教練，剛掃完您的 8 大服務，找到 3 個黃燈（其中 2 個我能直接修，1 個留給您授權）：',
+        candidates: [
+          {
+            title: '本日黃燈自動清修包（共 3 項）',
+            tag: '賈維斯總控脈絡',
+            lastTouch: '即時健康掃描：剛剛完成',
+            previewIcon: '🛠️',
+            previewDesc: '① 每日健康檢查沒載入（自動重載）② 大樹入口重複項整理（自動清點）③ 本機備份設定（需您本人授權，先保留提醒）',
+            actionNote: '不花錢、不刪正本、不對外發言的 2 項直接自動修好，需本人授權的第 3 項另開提醒。'
+          }
+        ],
+        steps: [
+          { label: '重新載入「每日點名與健康檢查」排程並實測跑一次', ripple: '黃燈轉綠燈' },
+          { label: '自動比對「大樹入口」重複清單並標記可合併項目', ripple: '整理好等您一眼確認' },
+          { label: '把需要您本人授權的本機備份留成一鍵待辦卡', ripple: '不卡住、不打擾' },
+          { label: '更新賈維斯星球燈號 ＋ 回報前後對照摘要', ripple: '3 黃燈 → 1 黃燈' }
+        ],
+        doneMsg: '教練，已處理完畢！原本 3 個黃燈，能自動修的 2 個已轉綠燈；剩最後 1 個需要您本人授權的設定，已經排進您坐到電腦前的提醒卡了。'
+      }
+    };
+
+    let candidateIdx = 0;
+    let simTimer = null;
+
+    function resetTimer() {
+      if (simTimer) { clearInterval(simTimer); simTimer = null; }
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    function renderScenario(key, customText = null) {
+      resetTimer();
+      candidateIdx = 0;
+      const sc = SCENARIOS[key];
+      const coachText = customText || sc.coachSay;
+      document.getElementById('sim-badge').textContent = '等您一眼確認';
+      document.getElementById('sim-bar').style.width = '15%';
+      document.getElementById('sim-pct').textContent = '15%';
+      document.getElementById('sim-steps').innerHTML = `
+        <div class="step-item active">
+          <span>🔎</span>
+          <div>
+            <div class="step-title">已完成意圖鎖定（0.4 秒）</div>
+            <div class="step-sub">賈維斯已從「宇宙總名冊」挑出最可能的項目，點左邊卡片的「就是這個」，馬上啟動 4 步連鎖執行。</div>
+          </div>
+        </div>
+      `;
+      renderChatCard(coachText, sc);
+    }
+
+    function renderChatCard(coachText, sc) {
+      const chat = document.getElementById('sim-chat');
+      const cand = sc.candidates[candidateIdx];
+      const hasMore = sc.candidates.length > 1;
+      chat.innerHTML = `
+        <div class="bubble-coach">${escapeHtml(coachText)}</div>
+        <div class="bubble-jarvis">${escapeHtml(sc.jarvisIntro)}</div>
+        <div class="confirm-card">
+          <div class="confirm-top">
+            <div class="icon-box">${cand.previewIcon}</div>
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                <span class="status-tag">${cand.tag}</span>
+                <span class="confirm-meta">候選 ${candidateIdx + 1} / ${sc.candidates.length}</span>
+              </div>
+              <div class="confirm-title">${cand.title}</div>
+              <div class="confirm-meta">${cand.lastTouch}</div>
+            </div>
+          </div>
+          <div class="preview-box">
+            <div><strong>畫面預覽摘要：</strong>${cand.previewDesc}</div>
+            <div style="color:var(--muted);"><strong>預計連動動作：</strong>${cand.actionNote}</div>
+          </div>
+          <div class="btn-row">
+            <button type="button" id="btn-confirm-go" class="btn-primary">✅ 就是這個，馬上開始！</button>
+            ${hasMore ? '<button type="button" id="btn-next-cand" class="btn-ghost">🔁 不是這個，看下一個候選</button>' : ''}
+          </div>
+        </div>
+      `;
+      document.getElementById('btn-confirm-go').addEventListener('click', () => runExecution(sc));
+      const nextBtn = document.getElementById('btn-next-cand');
+      if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+          candidateIdx = (candidateIdx + 1) % sc.candidates.length;
+          renderChatCard(coachText, sc);
+        });
+      }
+    }
+
+    function runExecution(sc) {
+      resetTimer();
+      const badge = document.getElementById('sim-badge');
+      const bar = document.getElementById('sim-bar');
+      const pct = document.getElementById('sim-pct');
+      const stepsEl = document.getElementById('sim-steps');
+      const btnGo = document.getElementById('btn-confirm-go');
+      if (btnGo) {
+        btnGo.disabled = true;
+        btnGo.textContent = '⚡ 軍師背景執行中...';
+      }
+      badge.textContent = '連動執行中';
+      let current = 0;
+
+      function paint() {
+        const ratio = Math.max(25, Math.round((current / sc.steps.length) * 100));
+        bar.style.width = ratio + '%';
+        pct.textContent = ratio + '%';
+        stepsEl.innerHTML = sc.steps.map((s, idx) => {
+          const done = idx < current;
+          const active = idx === current;
+          const cls = done ? 'done' : (active ? 'active' : '');
+          const icon = done ? '✅' : (active ? '⏳' : '⬜');
+          return `
+            <div class="step-item ${cls}">
+              <span>${icon}</span>
+              <div>
+                <div class="step-title">${idx + 1}/${sc.steps.length} ${s.label}</div>
+                <div class="step-sub">連動效果：${s.ripple}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      paint();
+      simTimer = setInterval(() => {
+        current += 1;
+        paint();
+        if (current >= sc.steps.length) {
+          resetTimer();
+          bar.style.width = '100%';
+          pct.textContent = '100%';
+          badge.textContent = '全部完成';
+          if (btnGo) btnGo.textContent = '✅ 已全部連動完成';
+          const chat = document.getElementById('sim-chat');
+          const div = document.createElement('div');
+          div.className = 'done-banner';
+          div.innerHTML = `<div class="done-title">🎉 賈維斯回報（已同步通知您的 Telegram）</div><div>${escapeHtml(sc.doneMsg)}</div>`;
+          chat.appendChild(div);
+        }
+      }, 850);
+    }
+
+    document.querySelectorAll('.chip').forEach(c => {
+      c.addEventListener('click', () => renderScenario(c.dataset.scenario));
+    });
+    document.getElementById('sim-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const val = document.getElementById('sim-input').value.trim();
+      if (!val) return;
+      let key = 'tut';
+      if (/小講|活動|報名|開課|台中|金門|高雄/.test(val)) key = 'bigtree';
+      else if (/真鑫|真鑽|真誠|真貴|分會|來賓|一對一|BNI|bni|信用證/.test(val)) key = 'zhenxin';
+      else if (/黃燈|檢查|慢|釋放|修|進度|卡住/.test(val)) key = 'yellow';
+      renderScenario(key, val);
+    });
+    renderScenario('tut');
+
+    // Tab 2: 5 Threads
+    const THREADS = [
+      {
+        id: 'events', icon: '🌳', name: '活動與開課', sub: '大樹小講・微論壇・工作坊',
+        trigger: '教練只說：「下個月加一場高雄大樹小講」',
+        who: '原本要自己盯 6 處：改網頁、建後台、寫行程、貼總覽、設提醒、對發票',
+        dominoes: [
+          { step: '建報名頁與資料庫場次', desc: '自動生成一頁式報名頁，並把場次代碼建進報名系統，測通立即通知群。' },
+          { step: '同步寫入大樹行程總表', desc: '不用手動填行事曆，系統自動排進您的行程與對外場次卡片。' },
+          { step: '自動收錄進「大樹入口」', desc: '強制走統一總閘門，絕不再忘記放進作品與活動總覽。' },
+          { step: '自動排好前一天提醒', desc: '活動前 24 小時自動提醒已報名的夥伴，並把名單交給您。' },
+          { step: '活動後接「簽到＋發票核對」', desc: '現場掃碼人數自動彙整，要開培訓發票前直接帶出統編與紀錄。' }
+        ]
+      },
+      {
+        id: 'bni', icon: '🤝', name: 'BNI 分會與人脈', sub: '四大分會・名片庫・信用證',
+        trigger: '教練只說：「真鑫這週來賓 6 位」或「幫這位夥伴做產業圖」',
+        who: '把名片、分會戰報、百人導師、天團、信用證與生日祝福連成同一張人脈網',
+        dominoes: [
+          { step: '名片拍照自動進人脈庫', desc: '照片丟進去就辨識姓名、行業、電話，所有人脈都在同一份資料庫查得到。' },
+          { step: '更新分會戰情儀表板', desc: '報出數字自動寫入真鑫／真鑽／真貴戰情站，立刻重畫趨勢曲線。' },
+          { step: '一鍵出「產業夥伴圖」與介紹頁', desc: '從 20 個異業合作節點自動配對畫圖，或把夥伴簡介上架到策展中心。' },
+          { step: '離會自動追蹤 BNI 信用證', desc: '自動比對離會日期與剩餘額度月數，列表給您一眼決定要不要開立。' },
+          { step: '自動接續生日與關懷提醒', desc: '重要夥伴生日或久未聯絡自動提醒，把「在乎」落到日常。' }
+        ]
+      },
+      {
+        id: 'works', icon: '🎨', name: '作品與策展發布', sub: '大樹創作・店家策展・Muse',
+        trigger: '不論 Mac、聯想、Muse 還是雲端做好一個新網頁或作品',
+        who: '徹底根治「忘了收錄大樹入口」「圖片壓扁」「各台電腦標準不一」的痛點',
+        dominoes: [
+          { step: '自動判別店家頁 vs 大樹創作', desc: '依您的口令自動分流，店家進策展、個人作品進創作，永不再混錯。' },
+          { step: '自動縮圖＋版面自檢', desc: '交給您看之前先檢查繁體中文、手機寬度、圖片有沒有拉扁變形。' },
+          { step: '一鍵產生短網址上架', desc: '10～20 秒自動上架完成，同時更新「宇宙總名冊」讓之後動嘴就能改。' },
+          { step: '強制自動收錄「作品總覽＋大樹入口」', desc: '寫死在發布閘門裡，只要上線就 100% 自動收錄，您永遠不必再口頭提醒。' },
+          { step: '統一格式通知群組', desc: '發出您指定的「🎨 已自動上架」標準訊息，網址獨立一行好點擊。' }
+        ]
+      },
+      {
+        id: 'brain', icon: '🧠', name: '大樹大腦與記憶', sub: '7,526 則對話・3,170 萬字筆記',
+        trigger: '教練隨口問：「我之前跟誰講過那個某某想法？」',
+        who: '把 Telegram、LINE、Claude 對話、NotebookLM 筆記與 Plaud 錄音合成同一顆大腦',
+        dominoes: [
+          { step: '每句話自動收進原話保險箱', desc: '您不用決定要不要記，系統自動保存並記住日期與來源群組。' },
+          { step: '跨來源一鍵查舊話', desc: '問一句就同時翻過對話、錄音與筆記，帶出台灣時間與當時原話。' },
+          { step: '自動濃縮 300～500 字重點', desc: '落落長的討論與語音稿，自動提煉出拍板結論與待辦清單。' },
+          { step: '同類錯誤升級為程式閘門', desc: '同樣的錯不靠 AI「背起來」，直接改成程式自動擋住，不再跌倒第二次。' }
+        ]
+      },
+      {
+        id: 'jarvis', icon: '🛸', name: '賈維斯總控與跨機', sub: '賈維斯星球・三機協作・自我進化',
+        trigger: '系統亮黃燈、電腦變慢、或您跨 Mac／聯想／手機下指令',
+        who: '讓 Mac、聯想、Muse 與雲端不再像四個陌生人，而是同一位賈維斯的分身',
+        dominoes: [
+          { step: '單一總櫃檯收單＋進度條', desc: '不管手機還是電腦，打開賈維斯星球說話就有人接手，每一步進度看得到。' },
+          { step: '開工自動接力、收工自動存檔', desc: '換對話框或換電腦不失憶，上一場沒做完的第一件事自動端到面前。' },
+          { step: '每週自動打「賈維斯成績單」', desc: '追蹤糾正次數與重犯率，數字變差就自己啟動體檢開處方。' },
+          { step: '一句「釋放」自動保養電腦', desc: '電腦變慢或對話快滿前主動提醒並清空間，不讓系統默默卡死。' }
+        ]
+      }
+    ];
+
+    let activeThreadId = 'events';
+    function renderThreads() {
+      const sel = document.getElementById('thread-selector');
+      sel.innerHTML = THREADS.map(t => `
+        <button type="button" class="thread-btn" data-tid="${t.id}" data-active="${t.id === activeThreadId}">
+          <div class="t-icon">${t.icon}</div>
+          <div class="t-name">${t.name}</div>
+          <div class="t-sub">${t.sub}</div>
+        </button>
+      `).join('');
+      sel.querySelectorAll('.thread-btn').forEach(b => {
+        b.addEventListener('click', () => { activeThreadId = b.dataset.tid; renderThreads(); });
+      });
+
+      const t = THREADS.find(x => x.id === activeThreadId);
+      document.getElementById('thread-detail').innerHTML = `
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--border);">
+          <div>
+            <div style="font-size:12px;font-weight:700;color:var(--primary);margin-bottom:4px;">牽一髮觸發起點</div>
+            <div style="font-size:18px;font-weight:800;">${t.icon} ${t.trigger}</div>
+            <div class="muted" style="margin-top:4px;">${t.who}</div>
+          </div>
+          <span class="pill">自動連動 ${t.dominoes.length} 個環節</span>
+        </div>
+        <div class="domino-grid">
+          ${t.dominoes.map((d, i) => `
+            <div class="domino-card">
+              <div class="domino-head">
+                <span class="num-circle">${i + 1}</span>
+                <strong style="font-size:15px;">${d.step}</strong>
+              </div>
+              <p class="muted" style="font-size:13px;">${d.desc}</p>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+    renderThreads();
+  </script>
+</body>
+</html>
