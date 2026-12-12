@@ -775,7 +775,8 @@
         <span class="chip-stat hide-sm">外接 25%</span>
         <button type="button" id="btn-yellow" class="chip-stat chip-warn">🟡 1 處黃燈</button>
         <button type="button" id="btn-connect" class="icon-btn hide-sm">🔒 體驗模式</button>
-        <a href="../" class="icon-btn hide-sm">📘 回計畫書</a>
+        <a href="../manual/" class="icon-btn hide-sm">📖 說明書</a>
+        <a href="../" class="icon-btn hide-sm">📘 計畫書</a>
         <button type="button" id="btn-theme" class="icon-btn" title="切換明暗模式">☀️</button>
         <button type="button" id="btn-mobile-side" class="icon-btn mobile-drawer-btn">📋 面板</button>
       </div>
@@ -2217,7 +2218,36 @@
       }
     };
 
-    probeLiveBackend();
+    // 加入安全煞車範例（對應說明書範例 6：刪掉／花錢／對外群發）
+    SCENARIOS.unshift({
+      id: 'safety',
+      match: /刪掉|刪除|清空|下架|付費|刷卡|發臉書|群發/i,
+      planetId: 'workflow',
+      ripplePlanets: ['workflow', 'ai'],
+      intro: '🛡️ 教練，我先幫您踩了煞車！這句話涉及「刪除／不可逆動作」，系統不會擅自動手，請您先看清楚風險：',
+      candidates: [
+        {
+          icon: '🛡️', tag: '安全煞車已啟動', title: '刪除／下架類高風險指令（已暫停等待確認）',
+          meta: '遵守特助心法：不可逆操作一律先說清楚影響範圍再由您拍板',
+          preview: '系統會先列出影響清單與備份位置，不會直接刪掉您的任何正本檔案。',
+          rippleNote: '⚠️ 確認後只會先「盤點清單＋備份確認」，沒有您再次點頭絕不執行真正刪除。'
+        }
+      ],
+      steps: [
+        { t: '先盤點受影響的項目清單與檔案大小（不執行刪除）', sub: '安全盤點零風險' },
+        { t: '確認原檔案已有完整備份（留 7 天反悔期）', sub: '雙重保險' },
+        { t: '把整理好的安全清單與風險摘要端到您面前', sub: '只把決定權交給您' },
+        { t: '等待您再次明確回覆才進行下一步，系統保持原狀', sub: '絕不擅自誤刪' }
+      ],
+      done: '安全盤點完成！所有正本檔案都原封不動，我已把可清理清單整理好、並備好反悔期機制，等您親眼看過點頭才會動手。'
+    });
+
+    probeLiveBackend().then(() => {
+      const tryQ = new URLSearchParams(location.search).get('try');
+      if (tryQ && tryQ.trim()) {
+        setTimeout(() => triggerCommand(tryQ.trim()), 250);
+      }
+    });
   </script>
 </body>
 </html>
