@@ -1784,8 +1784,8 @@
         }
       }
 
-      const matched = (bestScore >= 4 && bestPlanet) ? bestPlanet : (PLANETS.find(p => p.id === 'ai') || PLANETS[0]);
-      if (bestScore < 4) bestChild = null;
+      const matched = (bestScore >= 5 && bestPlanet) ? bestPlanet : (PLANETS.find(p => p.id === 'ai') || PLANETS[0]);
+      if (bestScore < 5) bestChild = null;
       const ripple = [matched.id, ...(matched.linksTo || ['workflow', 'works']).slice(0, 2)];
       const targetTitle = bestChild ? `${matched.name}・${bestChild.name}` : `${matched.name}（交給背景軍師處理）`;
       const targetMeta = bestChild
