@@ -1,0 +1,1980 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>賈維斯星球・領航版｜大樹教練直覺聯動駕駛艙</title>
+  <meta property="og:title" content="賈維斯星球・領航版｜大樹教練直覺聯動駕駛艙" />
+  <meta property="og:description" content="綜合 Mac 版、3D 版、Muse 版優點的全新獨立構想版：動嘴下指令 → 視覺跳確認卡 → 星系流光展現牽一髮動全身與即時進度。" />
+  <style>
+    :root {
+      --bg: #050b16;
+      --bg-grad: radial-gradient(circle at 42% 45%, #0e1d36 0%, #071020 55%, #030711 100%);
+      --panel: rgba(11, 20, 38, 0.86);
+      --panel-solid: #0d182e;
+      --surface: rgba(20, 34, 61, 0.78);
+      --surface-hover: rgba(30, 50, 88, 0.9);
+      --border: rgba(96, 165, 250, 0.22);
+      --border-strong: rgba(56, 189, 248, 0.58);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-fg: #031525;
+      --gold: #fbbf24;
+      --gold-soft: rgba(251, 191, 36, 0.14);
+      --ok: #34d399;
+      --ok-soft: rgba(52, 211, 153, 0.14);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.16);
+      --shadow: 0 12px 36px rgba(0, 0, 0, 0.5);
+    }
+
+    body.light {
+      --bg: #eef3fb;
+      --bg-grad: radial-gradient(circle at 42% 45%, #ffffff 0%, #eef3fb 62%, #e2ebf8 100%);
+      --panel: rgba(255, 255, 255, 0.92);
+      --panel-solid: #ffffff;
+      --surface: #f4f7fc;
+      --surface-hover: #e9f0fb;
+      --border: rgba(30, 64, 175, 0.14);
+      --border-strong: rgba(29, 78, 216, 0.55);
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #1d4ed8;
+      --accent-fg: #ffffff;
+      --gold: #d97706;
+      --gold-soft: rgba(217, 119, 6, 0.12);
+      --ok: #059669;
+      --ok-soft: rgba(5, 150, 105, 0.12);
+      --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.14);
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      background: var(--bg-grad);
+    }
+
+    /* Top Bar */
+    .topbar {
+      height: 58px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 14px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      z-index: 30;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.4);
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 15px;
+      font-weight: 800;
+      white-space: nowrap;
+      letter-spacing: 0.01em;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .mode-switch {
+      display: flex;
+      gap: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 3px;
+      overflow-x: auto;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+    .mode-btn[data-active="true"] {
+      background: var(--accent);
+      color: var(--accent-fg);
+      box-shadow: 0 2px 10px rgba(56, 189, 248, 0.25);
+    }
+
+    .telemetry {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .chip-stat {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .chip-warn {
+      background: var(--warn-soft);
+      border-color: var(--warn);
+      color: var(--warn);
+      cursor: pointer;
+    }
+    .chip-warn:hover { filter: brightness(1.1); }
+    .icon-btn {
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .icon-btn:hover { border-color: var(--border-strong); }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok);
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.3); }
+    }
+
+    /* Main Workspace */
+    .main {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr 400px;
+      position: relative;
+    }
+
+    /* Left Galaxy Stage */
+    .stage {
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+    #galaxy-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+    #galaxy-canvas:active { cursor: grabbing; }
+
+    /* Floating Stage HUDs */
+    .hud-top-left {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      z-index: 10;
+      pointer-events: none;
+    }
+    .hud-top-left > * { pointer-events: auto; }
+
+    .breadcrumb {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .crumb-btn {
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0;
+    }
+    .crumb-btn:hover { text-decoration: underline; }
+
+    .hud-pill {
+      padding: 6px 11px;
+      border-radius: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .hud-pill strong { color: var(--text); }
+
+    /* Active Ripple Toast on Canvas */
+    .ripple-banner {
+      position: absolute;
+      top: 58px;
+      left: 14px;
+      max-width: 440px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: var(--panel);
+      border: 1.5px solid var(--accent);
+      backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+      z-index: 12;
+      display: none;
+      font-size: 13px;
+    }
+    .ripple-banner.show { display: block; }
+    .ripple-banner-title {
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 2px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Bottom Floating Command Bar */
+    .command-dock {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .command-dock > * { pointer-events: auto; }
+
+    .quick-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .quick-row::-webkit-scrollbar { height: 0; }
+    .q-chip {
+      flex-shrink: 0;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      transition: all 0.18s ease;
+    }
+    .q-chip:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .cmd-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 8px 7px 14px;
+      border-radius: 16px;
+      background: var(--panel);
+      border: 1.5px solid var(--border-strong);
+      backdrop-filter: blur(18px);
+      box-shadow: var(--shadow);
+    }
+    .cmd-input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+    }
+    .cmd-input::placeholder { color: var(--muted); }
+
+    .voice-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 17px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+    .voice-btn.listening {
+      background: #ef4444;
+      color: #ffffff;
+      border-color: #ef4444;
+      animation: pulse 1s infinite;
+    }
+    .send-btn {
+      height: 38px;
+      padding: 0 16px;
+      border-radius: 11px;
+      border: none;
+      background: var(--accent);
+      color: var(--accent-fg);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .send-btn:hover { filter: brightness(1.08); }
+
+    /* Right Smart Cockpit Sidebar */
+    .sidebar {
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      backdrop-filter: blur(18px);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      z-index: 20;
+    }
+
+    .side-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .side-tab {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .side-tab[data-active="true"] {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: var(--accent);
+    }
+
+    .side-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Sidebar Cards */
+    .s-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px;
+    }
+    .s-card-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin: 0 0 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .s-desc {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0;
+      line-height: 1.55;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--ok-soft);
+      color: var(--ok);
+      white-space: nowrap;
+    }
+    .tag-warn { background: var(--warn-soft); color: var(--warn); }
+    .tag-gold { background: var(--gold-soft); color: var(--gold); }
+
+    .planet-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .p-row {
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .p-row:hover, .p-row[data-selected="true"] {
+      border-color: var(--border-strong);
+      background: var(--surface-hover);
+    }
+    .p-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .p-info { flex: 1; min-width: 0; }
+    .p-name { font-size: 14px; font-weight: 700; }
+    .p-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .p-count {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.12);
+    }
+
+    .sub-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-top: 10px;
+    }
+    .sub-btn {
+      text-align: left;
+      padding: 9px 10px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--panel-solid);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .sub-btn:hover { border-color: var(--accent); }
+    .sub-btn-t { font-size: 13px; font-weight: 700; }
+    .sub-btn-s { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* Visual Confirmation Card in Jarvis Tab */
+    .bubble-u {
+      align-self: flex-end;
+      max-width: 90%;
+      padding: 9px 13px;
+      border-radius: 14px 14px 3px 14px;
+      background: var(--accent);
+      color: var(--accent-fg);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .bubble-j {
+      align-self: flex-start;
+      max-width: 96%;
+      padding: 10px 13px;
+      border-radius: 14px 14px 14px 3px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .confirm-card {
+      border: 2px solid var(--accent);
+      border-radius: 15px;
+      background: var(--surface);
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.18);
+    }
+    .c-head { display: flex; gap: 10px; align-items: flex-start; }
+    .c-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--panel-solid);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+    .c-title { font-size: 15px; font-weight: 800; line-height: 1.3; }
+    .c-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .c-preview {
+      padding: 10px;
+      border-radius: 10px;
+      background: var(--panel-solid);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .c-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+    .btn-go {
+      flex: 1;
+      min-width: 150px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent);
+      color: var(--accent-fg);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-go:disabled { opacity: 0.7; cursor: default; }
+    .btn-alt {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel-solid);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Progress card */
+    .prog-box {
+      border-radius: 14px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .prog-track {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.2);
+      overflow: hidden;
+    }
+    .prog-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #34d399);
+      transition: width 0.4s ease;
+    }
+    .prog-step {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      font-size: 12px;
+      padding: 7px 9px;
+      border-radius: 9px;
+      background: var(--panel-solid);
+      border: 1px solid var(--border);
+    }
+    .prog-step.active { border-color: var(--accent); }
+    .prog-step.done { border-color: var(--ok); background: var(--ok-soft); }
+
+    /* Ripple Flow Mode Overlay */
+    .flow-overlay {
+      position: absolute;
+      inset: 0;
+      padding: 68px 20px 120px;
+      overflow-y: auto;
+      z-index: 11;
+      display: none;
+      background: rgba(5, 11, 22, 0.76);
+      backdrop-filter: blur(8px);
+    }
+    body.light .flow-overlay { background: rgba(238, 243, 251, 0.88); }
+    .flow-overlay.show { display: block; }
+    .flow-grid {
+      max-width: 780px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+    }
+    .flow-card {
+      background: var(--panel-solid);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .flow-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    /* Modal for safe connection preview */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.68);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+    .modal-bg.show { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: var(--panel-solid);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    /* Mobile Responsive */
+    .mobile-drawer-btn { display: none; }
+    @media (max-width: 960px) {
+      .telemetry .hide-sm { display: none; }
+      .main { grid-template-columns: 1fr; }
+      .sidebar {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 62vh;
+        border-left: none;
+        border-top: 1.5px solid var(--border-strong);
+        border-radius: 20px 20px 0 0;
+        transform: translateY(105%);
+        transition: transform 0.28s ease;
+        z-index: 45;
+      }
+      .sidebar.open { transform: translateY(0); }
+      .mobile-drawer-btn {
+        display: inline-flex;
+      }
+      .command-dock { bottom: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+
+    <!-- Top Navigation -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">🛸</div>
+        <div>
+          <div class="brand-title">賈維斯星球・領航版</div>
+          <div class="brand-sub">大樹教練直覺聯動駕駛艙（獨立體驗版）</div>
+        </div>
+      </div>
+
+      <div class="mode-switch" role="tablist">
+        <button type="button" class="mode-btn" data-mode="galaxy" data-active="true">🌌 星系聯動</button>
+        <button type="button" class="mode-btn" data-mode="memory" data-active="false">🧠 記憶星圖</button>
+        <button type="button" class="mode-btn" data-mode="scripts" data-active="false">⚡ 一鍵聯動劇本</button>
+      </div>
+
+      <div class="telemetry">
+        <span class="chip-stat hide-sm"><span class="pulse-dot"></span> Mac SSD 80%・35°C</span>
+        <span class="chip-stat hide-sm">外接 25%</span>
+        <button type="button" id="btn-yellow" class="chip-stat chip-warn">🟡 1 處黃燈</button>
+        <button type="button" id="btn-connect" class="icon-btn hide-sm">🔒 體驗模式</button>
+        <a href="../" class="icon-btn hide-sm">📘 回計畫書</a>
+        <button type="button" id="btn-theme" class="icon-btn" title="切換明暗模式">☀️</button>
+        <button type="button" id="btn-mobile-side" class="icon-btn mobile-drawer-btn">📋 面板</button>
+      </div>
+    </header>
+
+    <!-- Main Body -->
+    <div class="main">
+      <!-- Left Interactive Canvas -->
+      <div class="stage">
+        <canvas id="galaxy-canvas"></canvas>
+
+        <!-- Clean Top-Left Breadcrumb & Live Stats -->
+        <div class="hud-top-left">
+          <div class="breadcrumb" id="breadcrumb">
+            <span>☀️ 大樹教練宇宙</span>
+          </div>
+          <div class="hud-pill" id="hud-summary">
+            <strong>8</strong> 顆星球・<strong>595</strong> 件作品・<strong>853</strong> 篇記憶
+          </div>
+        </div>
+
+        <!-- Ripple Light-Beam Banner -->
+        <div class="ripple-banner" id="ripple-banner">
+          <div class="ripple-banner-title">⚡ 牽一髮動全身・流光聯動中</div>
+          <div id="ripple-banner-text" style="color:var(--muted);"></div>
+        </div>
+
+        <!-- Mode 3: One-Click Ripple Playbooks Overlay -->
+        <div class="flow-overlay" id="flow-overlay">
+          <div style="max-width:780px;margin:0 auto 14px;">
+            <h2 style="margin:0 0 4px;font-size:18px;">⚡ 點一個日常情境，直接看星系怎麼「牽一髮動全身」</h2>
+            <p style="margin:0;font-size:13px;color:var(--muted);">點完會自動切回星系畫面，點亮所有連動的星球，並在右側跳出確認卡與 4 步進度條。</p>
+          </div>
+          <div class="flow-grid" id="flow-grid"></div>
+        </div>
+
+        <!-- Always-Accessible Bottom Command Dock -->
+        <div class="command-dock">
+          <div class="quick-row">
+            <button type="button" class="q-chip" data-cmd="昨天那個校友會頁面，幫我把播放鈕調到正中間">🎵 校友會播放鈕調正中間</button>
+            <button type="button" class="q-chip" data-cmd="大樹小講下個月加一場台中場，幫我全部連動做好">🌳 大樹小講加開台中場</button>
+            <button type="button" class="q-chip" data-cmd="真鑫這週來賓 6 位、一對一 18 次，幫我更新戰報">📊 更新真鑫本週戰報</button>
+            <button type="button" class="q-chip" data-cmd="今天哪裡亮黃燈？可以自己修的幫我處理掉">🟡 巡檢並修掉黃燈</button>
+            <button type="button" class="q-chip" data-cmd="幫我把剛做好的作品自動收錄進大樹入口並通知群組">🎨 新作品一鍵上架收錄</button>
+          </div>
+
+          <form class="cmd-bar" id="cmd-form">
+            <button type="button" class="voice-btn" id="btn-voice" title="按一下用說的下指令">🎙️</button>
+            <input type="text" class="cmd-input" id="cmd-input" placeholder="不用貼網址！直接說想改什麼、找什麼，例如「那個校友會幫我改一下」..." autocomplete="off" />
+            <button type="submit" class="send-btn">告訴賈維斯</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Right Smart Cockpit Sidebar -->
+      <aside class="sidebar" id="sidebar">
+        <div class="side-tabs">
+          <button type="button" class="side-tab" data-stab="explore" data-active="true">🪐 星球導覽</button>
+          <button type="button" class="side-tab" data-stab="jarvis" data-active="false">💬 賈維斯指揮艙</button>
+        </div>
+
+        <div class="side-body" id="side-explore"></div>
+        <div class="side-body" id="side-jarvis" style="display:none;"></div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Safe Mode Info Modal -->
+  <div class="modal-bg" id="modal-bg">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong style="font-size:16px;">🔒 安全隔離・獨立體驗模式</strong>
+        <button type="button" id="btn-modal-close" class="icon-btn">✕ 關閉</button>
+      </div>
+      <p style="font-size:13px;color:var(--muted);line-height:1.65;margin:0 0 12px;">
+        教練請放心！這個「領航版」完全獨立運作在 GitHub Pages，<strong>不會碰到您 Mac 裡任何正在跑的系統、資料庫、或原本的 Mac 版／Muse 版／3D 版賈維斯星球</strong>。
+      </p>
+      <div class="s-card" style="margin-bottom:14px;">
+        <div style="font-size:13px;font-weight:700;margin-bottom:6px;">等您實際操作一陣子、確認喜歡這個介面後：</div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.6;">
+          1. 只要把這頁接回您既有的 <code>event.bymyway.com</code> 登入與總櫃檯介面<br />
+          2. 再加上「活的宇宙總名冊」與「一鍵五連動總閘門」<br />
+          3. 就能無痛升級成您的正式總部，舊版通通保留做歷史存檔！
+        </div>
+      </div>
+      <button type="button" id="btn-modal-ok" class="btn-go" style="width:100%;">知道了，繼續體驗！</button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. REAL COACH UNIVERSE DATA (Synthesized from Mac/Muse/3D)
+    // =========================================================
+    const PLANETS = [
+      {
+        id: 'bni', name: 'BNI 星系', short: '商務人脈・四大分會', color: '#f87171', glow: 'rgba(248,113,113,0.45)',
+        count: 6, status: 'ok', statusText: '全部在跑', orbit: 1, angle: 0.35, size: 22,
+        desc: '大台南南區商務核心：每天看的戰情儀表板、各分會網站、培訓教材與信用證管理。',
+        sampleCmd: '真鑫這週來賓 6 位、一對一 18 次，幫我更新戰報',
+        linksTo: ['talent', 'works', 'workflow'],
+        children: [
+          { name: '每天看的戰情', sub: '真鑫・真鑽・真貴每週曲線', cmd: '真鑫這週來賓 6 位、一對一 18 次，幫我更新戰報' },
+          { name: '各分會網站 (9)', sub: '真誠・真愛・真AI・真富・真鑫', cmd: '幫我檢查九個分會網站今天是不是都正常' },
+          { name: 'BNI 信用證管理', sub: '離會額度盤查與開立紀錄', cmd: '幫我整理最近離會會員的信用證狀態' },
+          { name: '培訓教材庫 (8)', sub: '幹部培訓與講師簡報', cmd: '找我最新的 BNI 幹部培訓簡報' },
+          { name: '產業夥伴圖', sub: '20 節點異業合作一鍵出圖', cmd: '幫這位夥伴畫一張產業服務鏈夥伴圖' },
+          { name: 'BNI 全部作品 (63)', sub: '已自動歸檔至作品總庫', cmd: '列出 BNI 星系最近新上架的作品' }
+        ]
+      },
+      {
+        id: 'talent', name: '人才資料庫', short: '顧問師天團・百人導師・名片', color: '#fb923c', glow: 'rgba(251,146,60,0.45)',
+        count: 5, status: 'ok', statusText: '全部在跑', orbit: 1, angle: 1.95, size: 19,
+        desc: '串聯顧問師天團（人才軍火庫）、AI 百人導師與名片媒合系統，拍照即建檔。',
+        sampleCmd: '幫我查一下顧問師天團目前上架幾位了',
+        linksTo: ['bni', 'works'],
+        children: [
+          { name: '顧問師天團', sub: '人才軍火庫前排展示與名冊', cmd: '幫我查一下顧問師天團目前上架幾位了' },
+          { name: 'AI 百人導師', sub: '跨分會導師名單與專屬修改頁', cmd: '打開 AI 百人導師名單並查最近新增的人' },
+          { name: '名片媒合庫', sub: '丟照片自動辨識建檔與查詢', cmd: '幫我從名片資料庫找最近認識的餐飲業夥伴' },
+          { name: '個人品牌頁', sub: '夥伴一頁式簡介自動上架', cmd: '幫新夥伴建立個人品牌一頁式網站' }
+        ]
+      },
+      {
+        id: 'bigtree', name: '大樹小講', short: '演講・課程・活動報名', color: '#4ade80', glow: 'rgba(74,222,128,0.45)',
+        count: 11, status: 'ok', statusText: '14 場活動池', orbit: 1, angle: 3.55, size: 21,
+        desc: '演講與工作坊中樞：場次卡片、線上報名、現場簽到抽獎、活動前一天自動提醒。',
+        sampleCmd: '大樹小講下個月加一場台中場，幫我全部連動做好',
+        linksTo: ['works', 'workflow', 'ai'],
+        children: [
+          { name: '活動報名總台', sub: '一頁式報名頁＋即時通知群', cmd: '大樹小講下個月加一場台中場，幫我全部連動做好' },
+          { name: '報名與簽到人數', sub: '自動統計含同行人數與名單', cmd: '查下一場大樹小講目前有幾個人報名' },
+          { name: '大樹行程總表', sub: '預約時段與場次自動同步', cmd: '幫我看看下週有哪些排定的演講和訪談' },
+          { name: '發票與統編核對', sub: '大樹教育＋聚寶盆雙系統查核', cmd: '幫我核對本週活動的培訓費發票紀錄' }
+        ]
+      },
+      {
+        id: 'assoc', name: '協會星系', short: '南應大校友會・榮樹下・公協會', color: '#f472b6', glow: 'rgba(244,114,182,0.45)',
+        count: 8, status: 'ok', statusText: '全部在跑', orbit: 1, angle: 5.05, size: 18,
+        desc: '協會與社團專屬網站：南應大校友會理監事、榮樹下公益訪談、模組化協會名冊。',
+        sampleCmd: '昨天那個校友會頁面，幫我把播放鈕調到正中間',
+        linksTo: ['works', 'workflow'],
+        children: [
+          { name: '南應大校友會 EDM', sub: '第 10 屆直式／橫式主題頁', cmd: '昨天那個校友會頁面，幫我把播放鈕調到正中間' },
+          { name: '榮樹下公益平台', sub: '訪談預約、承諾牆與共創紀錄', cmd: '幫我看看榮樹下最新的訪談安排' },
+          { name: '協會自助名冊', sub: '本人專屬修改連結＋自動簡報頁', cmd: '幫新協會套用標準理監事名冊模組' },
+          { name: '公益路跑專頁', sub: '盲人環台公益活動支援', cmd: '幫我確認公益路跑那頁有收進大樹入口嗎' }
+        ]
+      },
+      {
+        id: 'jiesheng', name: '結繩領導學', short: '結繩戰報・傘繩課程影片站', color: '#a78bfa', glow: 'rgba(167,139,250,0.45)',
+        count: 10, status: 'ok', statusText: '全部在跑', orbit: 2, angle: 0.95, size: 18,
+        desc: '結繩領導學苑完整生態：工作坊網頁、每日戰報、傘繩教學影片站與學員管理。',
+        sampleCmd: '查一下結繩領導學最近的學員與戰報狀態',
+        linksTo: ['bigtree', 'works'],
+        children: [
+          { name: '結繩領導學官網', sub: '品牌介紹與工作坊報名', cmd: '幫我檢查結繩領導學官網最新內容' },
+          { name: '傘繩課程影片站', sub: '學員專屬教學影片庫', cmd: '確認傘繩課程影片站今天連線正常嗎' },
+          { name: '每日戰報推送', sub: '自動整理當日進度通知', cmd: '幫我預覽今天的結繩戰報摘要' }
+        ]
+      },
+      {
+        id: 'ai', name: 'AI 團隊', short: 'Mac 軍師・小龍蝦・Muse・分身群', color: '#38bdf8', glow: 'rgba(56,189,248,0.5)',
+        count: 7, status: 'ok', statusText: '全體在線', orbit: 2, angle: 2.55, size: 22,
+        desc: '您的 AI 幕僚團隊：Mac 軍師、Telegram/LINE 小龍蝦主線、Muse、赫米斯與夥伴專屬分身。',
+        sampleCmd: '今天哪裡亮黃燈？可以自己修的幫我處理掉',
+        linksTo: ['workflow', 'works', 'bni', 'bigtree'],
+        children: [
+          { name: 'Mac 軍師（主力）', sub: '複雜施工、除錯與跨機總控', cmd: '幫我整理軍師最近還沒收尾的待辦清單' },
+          { name: '小龍蝦主線', sub: 'Telegram／LINE 24 小時特助', cmd: '確認 Telegram 與 LINE 小龍蝦通道都順暢嗎' },
+          { name: 'Muse（視覺設計）', sub: '專精質感網頁與版面設計', cmd: '幫我整理一份給 Muse 的第一人稱交辦單' },
+          { name: '夥伴分身群 (8)', sub: '巴哈・孔大哥・BNI 台南・榮樹下等', cmd: '檢查各位夥伴分身今天回應速度是否正常' }
+        ]
+      },
+      {
+        id: 'workflow', name: '聯動工作流', short: '一鍵發布・策展・貼紙・互動教材', color: '#60a5fa', glow: 'rgba(96,165,250,0.45)',
+        count: 6, status: 'warn', statusText: '1 處黃燈待清', orbit: 2, angle: 4.15, size: 20,
+        desc: '所有自動化流水線的中樞：策展上架、大樹創作上架、互動式教材、鎖臉漫畫與自檢閘門。',
+        sampleCmd: '今天哪裡亮黃燈？可以自己修的幫我處理掉',
+        linksTo: ['works', 'ai', 'bigtree'],
+        children: [
+          { name: '一鍵五連動總閘門', sub: '自檢 → 上線 → 收錄 → 通知', cmd: '幫我把剛做好的作品自動收錄進大樹入口並通知群組' },
+          { name: 'iSmart 開店平台', sub: '🟡 30 天試行中・待確認訂售價', cmd: '今天哪裡亮黃燈？可以自己修的幫我處理掉' },
+          { name: '互動式教材 (8)', sub: '互動遊戲、工作坊與卡牌教材', cmd: '打開互動式教材清單，確認新教材已連動' },
+          { name: '視覺出圖與貼紙包', sub: '鎖臉漫畫與 6 款專屬貼紙組', cmd: '啟動個人專屬 6 款貼紙包製作流程' }
+        ]
+      },
+      {
+        id: 'works', name: '大樹入口・全部作品', short: '595 件作品總庫（土星環總站）', color: '#a3e635', glow: 'rgba(163,230,53,0.48)',
+        count: 14, status: 'ok', statusText: '595 件已收錄', orbit: 2, angle: 5.65, size: 24, ringed: true,
+        desc: '您的全部心血總圖書館：任何電腦產出的新作品、店家策展與活動頁，最終都自動收錄在這裡。',
+        sampleCmd: '幫我把剛做好的作品自動收錄進大樹入口並通知群組',
+        linksTo: ['workflow', 'assoc', 'bigtree', 'bni'],
+        children: [
+          { name: '最新作品牆', sub: '所有新上架頁面自動置頂第一筆', cmd: '列出這週最新上架的 5 個大樹作品' },
+          { name: '店家策展中心', sub: '合作夥伴與商圈品牌介紹站', cmd: '幫我查某家合作店家的短網址與點閱數' },
+          { name: '大樹常用分類', sub: '手機一秒直達最常用工具與後台', cmd: '幫我檢查大樹入口有沒有重複的項目要整理' },
+          { name: '宇宙總名冊（新）', sub: '中文暱稱＋最近修改時間自動索引', cmd: '昨天那個校友會頁面，幫我把播放鈕調到正中間' }
+        ]
+      }
+    ];
+
+    // Memory Star Clusters (from Muse 版 / 軍師記憶星球)
+    const MEMORY_CLUSTERS = [
+      { id: 'corr', name: '教練糾正與試金石', count: 373, color: '#fb7185', cx: 0.30, cy: 0.36,
+        samples: ['完成作品一定要自動收錄大樹入口，不再口頭提醒', '網頁圖片交付前必自檢不可壓扁變形', '講 3 歲小孩聽得懂的大白話，不講程式術語', '網址一定要獨立一行，避免點不開'] },
+      { id: 'know', name: '重要知識與 SOP', count: 339, color: '#fbbf24', cx: 0.68, cy: 0.32,
+        samples: ['大樹標準 13 項網站模組庫', '大樹創作 SOP vs 店家策展 SOP 自動分流', '20 節點產業服務鏈夥伴圖規格', '特助心法 21 守則正典'] },
+      { id: 'proj', name: '執行中專案與脈絡', count: 126, color: '#38bdf8', cx: 0.34, cy: 0.68,
+        samples: ['賈維斯星球領航版・不影響舊版獨立演化', '大樹大腦 3,170 萬字跨入口檢索', 'BNI 四大分會戰情儀表板與信用證追蹤', '南應大校友會第 10 屆主題頁與音樂播放'] },
+      { id: 'me', name: '關於大樹教練', count: 15, color: '#34d399', cx: 0.68, cy: 0.67,
+        samples: ['終極目標：像鋼鐵人賈維斯一樣，動嘴就舉一反三、牽一髮動全身', '理念：有效溝通就是無價之寶', '使命：讓零基礎老闆動嘴就能享受 AI 自動化'] }
+    ];
+
+    // Smart Command Scenarios
+    const SCENARIOS = [
+      {
+        id: 'tut',
+        match: /校友|南應|播放|音樂|tut|edm/i,
+        planetId: 'assoc',
+        ripplePlanets: ['assoc', 'workflow', 'works', 'ai'],
+        intro: '教練，我從「最近改過的頁面」幫您找到最符合的目標，不用貼網址——您要改的是這一頁嗎？',
+        candidates: [
+          {
+            icon: '🎵', tag: '協會星系・近期改過', title: '南應大校友會第 10 屆直式 EDM（tut10-edm）',
+            meta: '上次調整：主題曲播放按鈕與陽光區位置',
+            preview: '兩排人物頭像＋正中間陽光區「校友會主題曲搶先聽」按鈕',
+            rippleNote: '改完會自動自檢手機版寬度，並問您要不要同步對齊橫式版（tutteam10）。'
+          },
+          {
+            icon: '🎓', tag: '協會星系', title: '南應大校友會第 10 屆橫式主題頁（tutteam10）',
+            meta: '含中段主題曲播放器與理監事名冊',
+            preview: '橫式完整介紹頁＋校徽與理監事牆',
+            rippleNote: '修改後同步更新宇宙總名冊並推上正式站。'
+          }
+        ],
+        steps: [
+          { t: '讀取線上最新版檔案（保留您剛改好的內容）', sub: '安全比對不覆蓋' },
+          { t: '把播放按鈕移到正中間陽光位置，調校手機與桌機寬度', sub: '直覺對位修正' },
+          { t: '自動跑 15 項版面與圖片自檢（確認沒壓扁、沒簡體字）', sub: '品質閘門自動把關' },
+          { t: '推上正式站 ＋ 刷新大樹入口索引 ＋ Telegram 回報您', sub: '牽一髮動全身收尾' }
+        ],
+        done: '已改好上線！「南應大校友會 EDM」的播放按鈕已置中並驗收手機版正常。需要我順手把橫式版（tutteam10）也一起對齊嗎？'
+      },
+      {
+        id: 'bigtree',
+        match: /小講|活動|報名|台中|高雄|金門|開課|加一場/i,
+        planetId: 'bigtree',
+        ripplePlanets: ['bigtree', 'workflow', 'works', 'ai'],
+        intro: '教練，已鎖定「大樹小講」全連動專案！確認用這一套加開新場次嗎？',
+        candidates: [
+          {
+            icon: '🌳', tag: '大樹小講・五處連動', title: '大樹小講（演講與報名總系統）',
+            meta: '活動池 14 筆・已串聯報名即時通知群',
+            preview: '官網場次卡片 ＋ 一頁式報名頁 ＋ 行程總表 ＋ 活動前一天提醒',
+            rippleNote: '一次觸發 5 處連動：建報名場次 → 更新官網 → 寫入行程表 → 自動進大樹入口 → 排前一天提醒。'
+          },
+          {
+            icon: '🚀', tag: '活動系列', title: 'AI 微論壇（台中專屬系列）',
+            meta: '微論壇獨立報名與簽到站',
+            preview: 'AI 微論壇場次介紹與線上報名表單',
+            rippleNote: '若要開在微論壇系列可點這裡切換。'
+          }
+        ],
+        steps: [
+          { t: '在活動資料庫建立新場次並接通「活動報名即時通知」群', sub: '報名管線就位' },
+          { t: '生成一頁式報名頁並同步更新大樹小講官網卡片', sub: '頁面即時連動' },
+          { t: '自動寫入大樹行程總表 ＋ 排好活動前 24 小時自動提醒', sub: '行程與關懷連動' },
+          { t: '自動收錄進「大樹入口・全部作品」第一筆 ＋ 通知您', sub: '100% 不漏收錄' }
+        ],
+        done: '「大樹小講・台中場」5 個環節全部連動完成！報名頁已測通、行程與前一天提醒都排好了，並已自動收錄在大樹入口第一筆。'
+      },
+      {
+        id: 'bni',
+        match: /真鑫|真鑽|真誠|真貴|分會|來賓|一對一|戰報|BNI|信用證|產業/i,
+        planetId: 'bni',
+        ripplePlanets: ['bni', 'talent', 'works', 'ai'],
+        intro: '教練，已幫您對準「BNI 星系」對應系統，確認要直接更新這個嗎？',
+        candidates: [
+          {
+            icon: '📊', tag: 'BNI 星系・即時戰情', title: 'BNI 真鑫分會・每週戰情儀表板',
+            meta: '自動對齊本週週次・來賓與一對一數據',
+            preview: '寫入來賓 6 位、一對一 18 次 → 重畫分會成長曲線與排行榜',
+            rippleNote: '更新完會自動驗證首頁數字，並順手寫好 3 行可轉貼給幹部的鼓勵短文。'
+          },
+          {
+            icon: '🤝', tag: 'BNI 星系・異業圖', title: '產業服務鏈夥伴圖（20 節點）',
+            meta: '手繪風格・人類中心角色・20 個異業合作節點',
+            preview: '自動從 BNI 詞庫配對 20 個最契合的異業合作夥伴',
+            rippleNote: '出圖後自動檢查繁體字再送到您的 Telegram。'
+          }
+        ],
+        steps: [
+          { t: '核對分會本週週次欄位（若還沒建本週就自動新增）', sub: '防寫錯週次' },
+          { t: '寫入本週來賓與一對一最新數字進分會資料庫', sub: '戰情儀表板刷新' },
+          { t: '即時讀取首頁確認最新數字與曲線真的顯示出來', sub: '自我驗收不盲報' },
+          { t: '舉一反三：整理 3 行幹部群可用戰報短文送進 Telegram', sub: '順手做好下一步' }
+        ],
+        done: '真鑫分會本週數據已更新並驗收完成（來賓 6 位、一對一 18 次），戰情曲線已同步更新，我也順手把給幹部的 3 行鼓勵短文準備好了！'
+      },
+      {
+        id: 'yellow',
+        match: /黃燈|巡檢|修|慢|釋放|狀態|健康|卡住/i,
+        planetId: 'workflow',
+        ripplePlanets: ['workflow', 'ai', 'works'],
+        intro: '教練，剛掃完您的 8 顆星球，目前有 1 處黃燈需要處理，確認直接幫您處理嗎？',
+        candidates: [
+          {
+            icon: '🟡', tag: '聯動工作流・黃燈巡檢', title: '系統黃燈自動體檢與清修',
+            meta: '掃描 8 大模組：7 綠燈、1 黃燈（iSmart 試行／健康檢查補齊）',
+            preview: '不花錢、不刪正本的系統維護直接修好；需要您決定售價的項目整理成一句話確認卡',
+            rippleNote: '修完即時把右上角黃燈轉成綠燈，並回報處理前後對照。'
+          }
+        ],
+        steps: [
+          { t: '逐一確認 8 顆星球背後服務與通道存活狀態', sub: '全星系即時體檢' },
+          { t: '自動修復排程載入與重複資料標記（不刪任何正本）', sub: '安全自動自癒' },
+          { t: '把需要教練親自拍板的售價確認收成一張簡短待辦卡', sub: '只問真正要您決定的事' },
+          { t: '更新賈維斯星球燈號並同步存檔至健康紀錄', sub: '黃燈清零回報' }
+        ],
+        done: '巡檢修護完成！技術性項目已全部轉綠燈，唯一需要您拍板的 iSmart 訂售價已收成一張待辦卡，等您有空再點就好。'
+      },
+      {
+        id: 'works',
+        match: /作品|收錄|上架|大樹入口|總覽|策展|路跑|通知/i,
+        planetId: 'works',
+        ripplePlanets: ['works', 'workflow', 'ai'],
+        intro: '教練，已啟動「一鍵五連動總閘門」，以後任何作品上架都不會再漏收大樹入口！確認執行這筆嗎？',
+        candidates: [
+          {
+            icon: '🎨', tag: '大樹入口・強制五連動', title: '新作品統一上架與自動收錄閘門',
+            meta: '整合 Mac・聯想・Muse・雲端同一條出口',
+            preview: '自動分流（大樹創作 vs 店家策展）→ 自檢 → 上線 → 寫入大樹入口第一筆 → 統一群組通知',
+            rippleNote: '從源頭鎖死規則：只要上線就 100% 自動進作品總覽與大樹入口，永不遺漏。'
+          }
+        ],
+        steps: [
+          { t: '檢查版面、手機寬度、圖片大小（壓縮至 1MB 內）與繁體字', sub: '品質把關' },
+          { t: '依短網址上架並產生 LINE／Telegram 分享預覽卡', sub: '獨立網址上線' },
+          { t: '自動寫入「大樹入口」與「作品總覽」最新第一筆 ＋ 更新總名冊', sub: '徹底根治漏收' },
+          { t: '發出標準格式「🎨 大樹作品・已自動上架」通知（網址獨立一行）', sub: '全線同步完成' }
+        ],
+        done: '已完成五連動上架！新作品已上線、自動置頂在「大樹入口」與「作品總覽」第一筆，並已把標準上架通知送到群組了。'
+      }
+    ];
+
+    // =========================================================
+    // 2. APP STATE
+    // =========================================================
+    let mode = 'galaxy';          // 'galaxy' | 'memory' | 'scripts'
+    let focusedPlanet = null;     // null = solar overview, or Planet object
+    let selectedPlanet = PLANETS[0];
+    let activeRippleIds = [];     // planets glowing with ripple beams
+    let yellowCount = 1;
+    let orbitTime = 0;
+    let dragAngleOffset = 0;
+    let isDragging = false;
+    let lastDragX = 0;
+    let execTimer = null;
+    let currentCandidateIdx = 0;
+    let activeMemoryFilter = null;
+    let hoverNode = null;
+
+    // Pre-generate background stars & memory cluster stars
+    const BG_STARS = Array.from({ length: 140 }, () => ({
+      x: Math.random(), y: Math.random(),
+      r: Math.random() * 1.4 + 0.3,
+      a: Math.random() * 0.65 + 0.2,
+      tw: Math.random() * Math.PI * 2
+    }));
+
+    const MEM_DOTS = [];
+    MEMORY_CLUSTERS.forEach(cl => {
+      const n = Math.min(48, Math.max(12, Math.round(cl.count / 8)));
+      for (let i = 0; i < n; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const rad = Math.pow(Math.random(), 0.6) * 0.13;
+        MEM_DOTS.push({
+          clusterId: cl.id,
+          color: cl.color,
+          rx: cl.cx + Math.cos(ang) * rad,
+          ry: cl.cy + Math.sin(ang) * rad * 1.15,
+          r: Math.random() * 2.8 + 1.8,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+    });
+
+    // =========================================================
+    // 3. CANVAS RENDERER (2.5D Anti-Overlap Orbit & Ripple Beams)
+    // =========================================================
+    const canvas = document.getElementById('galaxy-canvas');
+    const ctx = canvas.getContext('2d');
+    let hitTargets = [];
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function getThemeColors() {
+      const light = document.body.classList.contains('light');
+      return {
+        light,
+        text: light ? '#0f172a' : '#f1f5f9',
+        muted: light ? '#475569' : '#94a3b8',
+        orbit: light ? 'rgba(29,78,216,0.14)' : 'rgba(148,163,184,0.18)',
+        labelBg: light ? 'rgba(255,255,255,0.92)' : 'rgba(7,15,30,0.84)',
+        labelBorder: light ? 'rgba(29,78,216,0.18)' : 'rgba(148,163,184,0.28)',
+        beam: light ? '#1d4ed8' : '#38bdf8'
+      };
+    }
+
+    function drawSphere(x, y, r, color, glow, ringed = false, isHighlight = false) {
+      ctx.save();
+      // Outer aura
+      const aura = ctx.createRadialGradient(x, y, r * 0.2, x, y, r * (isHighlight ? 2.6 : 1.9));
+      aura.addColorStop(0, glow || 'rgba(56,189,248,0.45)');
+      aura.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(x, y, r * (isHighlight ? 2.6 : 1.9), 0, Math.PI * 2);
+      ctx.fill();
+
+      // Back half of ring
+      if (ringed) {
+        ctx.strokeStyle = 'rgba(163, 230, 53, 0.55)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(x, y, r * 1.85, r * 0.52, -0.25, Math.PI, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // 3D shaded orb
+      const grad = ctx.createRadialGradient(x - r * 0.32, y - r * 0.35, r * 0.12, x, y, r);
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(0.28, color);
+      grad.addColorStop(1, '#091224');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (isHighlight) {
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(x, y, r + 4, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Front half of ring
+      if (ringed) {
+        ctx.strokeStyle = 'rgba(217, 249, 157, 0.85)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(x, y, r * 1.85, r * 0.52, -0.25, 0, Math.PI);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawPillLabel(x, y, text, subCount, isWarn, isHighlight, tc) {
+      ctx.save();
+      ctx.font = '700 12px -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", sans-serif';
+      const label = subCount != null ? `${text} (${subCount})` : text;
+      const tw = ctx.measureText(label).width;
+      const padX = 9;
+      const w = tw + padX * 2 + (isWarn ? 16 : 0);
+      const h = 24;
+      const rx = x - w / 2;
+      const ry = y;
+
+      ctx.fillStyle = tc.labelBg;
+      ctx.strokeStyle = isHighlight ? tc.beam : (isWarn ? '#f59e0b' : tc.labelBorder);
+      ctx.lineWidth = isHighlight ? 1.8 : 1;
+      ctx.beginPath();
+      ctx.roundRect(rx, ry, w, h, 999);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = tc.text;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(isWarn ? `🟡 ${label}` : label, x, ry + h / 2 + 0.5);
+      ctx.restore();
+    }
+
+    function drawBeam(x1, y1, x2, y2, tc, t) {
+      ctx.save();
+      ctx.strokeStyle = tc.beam;
+      ctx.globalAlpha = 0.55;
+      ctx.lineWidth = 2.2;
+      ctx.setLineDash([6, 6]);
+      ctx.lineDashOffset = -t * 40;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      // Traveling photon dot
+      const prog = (t * 0.75) % 1;
+      const px = x1 + (x2 - x1) * prog;
+      const py = y1 + (y2 - y1) * prog;
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath();
+      ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function renderFrame(ts) {
+      orbitTime = ts * 0.001;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const W = rect.width;
+      const H = rect.height;
+      const tc = getThemeColors();
+      ctx.clearRect(0, 0, W, H);
+      hitTargets = [];
+
+      // Starfield
+      BG_STARS.forEach(s => {
+        const a = tc.light ? s.a * 0.18 : s.a * (0.65 + 0.35 * Math.sin(orbitTime * 1.2 + s.tw));
+        ctx.fillStyle = tc.light ? `rgba(30,64,175,${a})` : `rgba(226,232,240,${a})`;
+        ctx.beginPath();
+        ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      const cx = W * 0.5;
+      const cy = H * 0.45; // Leave breathing room for bottom command dock
+
+      if (mode === 'memory') {
+        renderMemoryConstellation(W, H, tc);
+      } else if (focusedPlanet) {
+        renderDrilledPlanet(cx, cy, W, H, tc);
+      } else {
+        renderSolarSystem(cx, cy, W, H, tc);
+      }
+
+      requestAnimationFrame(renderFrame);
+    }
+
+    function renderSolarSystem(cx, cy, W, H, tc) {
+      const minDim = Math.min(W, H * 1.15);
+      const r1x = Math.max(115, minDim * 0.24);
+      const r1y = r1x * 0.52;
+      const r2x = Math.max(195, minDim * 0.40);
+      const r2y = r2x * 0.52;
+
+      // Orbit rings
+      ctx.save();
+      ctx.strokeStyle = tc.orbit;
+      ctx.lineWidth = 1.2;
+      [ [r1x, r1y], [r2x, r2y] ].forEach(([rx, ry]) => {
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      });
+      ctx.restore();
+
+      // Compute planet positions (evenly spaced, slow smooth motion, zero overlap!)
+      const posMap = {};
+      const items = PLANETS.map(p => {
+        const speed = p.orbit === 1 ? 0.065 : -0.042;
+        const ang = p.angle + orbitTime * speed + dragAngleOffset;
+        const rx = p.orbit === 1 ? r1x : r2x;
+        const ry = p.orbit === 1 ? r1y : r2y;
+        const x = cx + Math.cos(ang) * rx;
+        const y = cy + Math.sin(ang) * ry;
+        const depth = (Math.sin(ang) + 1) / 2; // 0=back, 1=front
+        const scale = 0.84 + depth * 0.28;
+        const obj = { p, x, y, r: p.size * scale, depth };
+        posMap[p.id] = obj;
+        return obj;
+      });
+
+      // Ripple beams when a scenario is running!
+      if (activeRippleIds.length >= 2) {
+        const origin = posMap[activeRippleIds[0]];
+        if (origin) {
+          drawBeam(cx, cy, origin.x, origin.y, tc, orbitTime);
+          for (let i = 1; i < activeRippleIds.length; i++) {
+            const target = posMap[activeRippleIds[i]];
+            if (target) drawBeam(origin.x, origin.y, target.x, target.y, tc, orbitTime + i * 0.25);
+          }
+        }
+      } else if (selectedPlanet && posMap[selectedPlanet.id]) {
+        // Subtle link lines to related planets
+        const src = posMap[selectedPlanet.id];
+        (selectedPlanet.linksTo || []).forEach(tid => {
+          const dst = posMap[tid];
+          if (!dst) return;
+          ctx.save();
+          ctx.strokeStyle = tc.beam;
+          ctx.globalAlpha = 0.22;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(src.x, src.y);
+          ctx.lineTo(dst.x, dst.y);
+          ctx.stroke();
+          ctx.restore();
+        });
+      }
+
+      // Depth-sorted draw list (including Sun at depth 0.5)
+      const drawList = [
+        ...items.map(it => ({ type: 'planet', ...it })),
+        { type: 'sun', x: cx, y: cy, r: 34, depth: 0.5 }
+      ].sort((a, b) => a.depth - b.depth);
+
+      drawList.forEach(item => {
+        if (item.type === 'sun') {
+          drawSphere(cx, cy, 33, '#fbbf24', 'rgba(251,191,36,0.52)', false, false);
+          drawPillLabel(cx, cy + 39, '☀️ 大樹教練', null, false, false, tc);
+          hitTargets.push({ type: 'sun', x: cx, y: cy, r: 40 });
+        } else {
+          const { p, x, y, r } = item;
+          const isLit = activeRippleIds.includes(p.id) || (selectedPlanet && selectedPlanet.id === p.id);
+          const isWarn = p.status === 'warn' && yellowCount > 0;
+          drawSphere(x, y, r, p.color, p.glow, p.ringed, isLit);
+          // Place label cleanly below orb (if near center sun, nudge slightly outward)
+          const labelY = y + r + 7;
+          drawPillLabel(x, labelY, p.name, p.count, isWarn, isLit, tc);
+          hitTargets.push({ type: 'planet', p, x, y, r: r + 14 });
+        }
+      });
+    }
+
+    function renderDrilledPlanet(cx, cy, W, H, tc) {
+      const p = focusedPlanet;
+      const minDim = Math.min(W, H * 1.1);
+      const rx = Math.max(130, minDim * 0.30);
+      const ry = rx * 0.58;
+
+      ctx.save();
+      ctx.strokeStyle = tc.orbit;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // Center focused planet (click to zoom back out)
+      drawSphere(cx, cy, 38, p.color, p.glow, p.ringed, true);
+      drawPillLabel(cx, cy + 45, `${p.name}（點此回全景）`, null, false, true, tc);
+      hitTargets.push({ type: 'back', x: cx, y: cy, r: 44 });
+
+      // Child satellites
+      const n = p.children.length;
+      p.children.forEach((ch, idx) => {
+        const ang = (idx / n) * Math.PI * 2 - Math.PI / 2 + orbitTime * 0.08 + dragAngleOffset;
+        const x = cx + Math.cos(ang) * rx;
+        const y = cy + Math.sin(ang) * ry;
+        ctx.save();
+        ctx.strokeStyle = p.color;
+        ctx.globalAlpha = 0.25;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+        ctx.restore();
+
+        drawSphere(x, y, 16, p.color, p.glow, false, false);
+        drawPillLabel(x, y + 22, ch.name, null, ch.sub.includes('🟡'), false, tc);
+        hitTargets.push({ type: 'child', child: ch, parent: p, x, y, r: 28 });
+      });
+    }
+
+    function renderMemoryConstellation(W, H, tc) {
+      // Draw links within each cluster
+      MEMORY_CLUSTERS.forEach(cl => {
+        const active = !activeMemoryFilter || activeMemoryFilter === cl.id;
+        const cx = cl.cx * W;
+        const cy = cl.cy * (H * 0.85);
+        ctx.save();
+        ctx.globalAlpha = active ? 1 : 0.22;
+
+        // Soft nebula glow
+        const g = ctx.createRadialGradient(cx, cy, 10, cx, cy, Math.min(W, H) * 0.19);
+        g.addColorStop(0, cl.color + '33');
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(cx, cy, Math.min(W, H) * 0.19, 0, Math.PI * 2);
+        ctx.fill();
+
+        const dots = MEM_DOTS.filter(d => d.clusterId === cl.id);
+        ctx.strokeStyle = cl.color;
+        ctx.lineWidth = 0.8;
+        ctx.globalAlpha = active ? 0.28 : 0.06;
+        for (let i = 0; i < dots.length - 1; i++) {
+          ctx.beginPath();
+          ctx.moveTo(dots[i].rx * W, dots[i].ry * (H * 0.85));
+          ctx.lineTo(dots[i + 1].rx * W, dots[i + 1].ry * (H * 0.85));
+          ctx.stroke();
+        }
+
+        ctx.globalAlpha = active ? 0.95 : 0.2;
+        dots.forEach(d => {
+          const pulse = 0.8 + 0.3 * Math.sin(orbitTime * 2 + d.phase);
+          ctx.fillStyle = d.color;
+          ctx.beginPath();
+          ctx.arc(d.rx * W, d.ry * (H * 0.85), d.r * pulse, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        ctx.globalAlpha = 1;
+        drawPillLabel(cx, cy + Math.min(W, H) * 0.13, cl.name, `${cl.count} 篇`, false, activeMemoryFilter === cl.id, tc);
+        hitTargets.push({ type: 'memCluster', cl, x: cx, y: cy, r: 62 });
+        ctx.restore();
+      });
+    }
+
+    // Canvas Mouse & Touch Interaction
+    canvas.addEventListener('pointerdown', e => {
+      isDragging = true;
+      lastDragX = e.clientX;
+      canvas._downX = e.clientX;
+      canvas._downY = e.clientY;
+    });
+    window.addEventListener('pointermove', e => {
+      if (!isDragging) return;
+      const dx = e.clientX - lastDragX;
+      lastDragX = e.clientX;
+      dragAngleOffset += dx * 0.005;
+    });
+    window.addEventListener('pointerup', e => {
+      if (!isDragging) return;
+      isDragging = false;
+      const moved = Math.hypot(e.clientX - (canvas._downX || 0), e.clientY - (canvas._downY || 0));
+      if (moved > 8) return; // Was a drag, not a click
+
+      const rect = canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+
+      // Hit test top-down (reverse order = frontmost first)
+      for (let i = hitTargets.length - 1; i >= 0; i--) {
+        const t = hitTargets[i];
+        if (Math.hypot(mx - t.x, my - t.y) <= t.r) {
+          if (t.type === 'planet') {
+            if (selectedPlanet && selectedPlanet.id === t.p.id) {
+              drillInto(t.p);
+            } else {
+              selectPlanet(t.p);
+            }
+          } else if (t.type === 'back' || t.type === 'sun') {
+            exitDrill();
+          } else if (t.type === 'child') {
+            triggerCommand(t.child.cmd);
+          } else if (t.type === 'memCluster') {
+            activeMemoryFilter = (activeMemoryFilter === t.cl.id) ? null : t.cl.id;
+            renderExploreSidebar();
+          }
+          return;
+        }
+      }
+      if (focusedPlanet) exitDrill();
+    });
+
+    requestAnimationFrame(renderFrame);
+
+    // =========================================================
+    // 4. SIDEBAR & INTERACTION LOGIC
+    // =========================================================
+    function switchSideTab(tab) {
+      document.querySelectorAll('.side-tab').forEach(b => b.dataset.active = (b.dataset.stab === tab));
+      document.getElementById('side-explore').style.display = tab === 'explore' ? 'flex' : 'none';
+      document.getElementById('side-jarvis').style.display = tab === 'jarvis' ? 'flex' : 'none';
+      if (window.innerWidth <= 960) {
+        document.getElementById('sidebar').classList.add('open');
+      }
+    }
+
+    document.querySelectorAll('.side-tab').forEach(b => {
+      b.addEventListener('click', () => switchSideTab(b.dataset.stab));
+    });
+
+    function selectPlanet(p) {
+      selectedPlanet = p;
+      activeRippleIds = [];
+      document.getElementById('ripple-banner').classList.remove('show');
+      renderExploreSidebar();
+    }
+
+    function drillInto(p) {
+      focusedPlanet = p;
+      selectedPlanet = p;
+      updateBreadcrumb();
+      renderExploreSidebar();
+    }
+
+    function exitDrill() {
+      focusedPlanet = null;
+      updateBreadcrumb();
+      renderExploreSidebar();
+    }
+
+    function updateBreadcrumb() {
+      const bc = document.getElementById('breadcrumb');
+      if (mode === 'memory') {
+        bc.innerHTML = `<span>🧠 軍師記憶星圖（853 篇記憶・4 大星團）</span>`;
+      } else if (focusedPlanet) {
+        bc.innerHTML = `<button type="button" class="crumb-btn" id="bc-home">↩ 回到大樹宇宙全景</button> <span>›</span> <span>${focusedPlanet.name}</span>`;
+        document.getElementById('bc-home').addEventListener('click', exitDrill);
+      } else {
+        bc.innerHTML = `<span>☀️ 大樹教練宇宙全景（點星球看詳情，再點一次鑽進去）</span>`;
+      }
+    }
+
+    function renderExploreSidebar() {
+      const box = document.getElementById('side-explore');
+      if (mode === 'memory') {
+        box.innerHTML = `
+          <div class="s-card">
+            <div class="s-card-title">🧠 軍師記憶星圖 <span class="tag">853 篇即時連動</span></div>
+            <p class="s-desc">點下面任一個星團，畫面會高亮聚焦它並顯示代表記憶；您也可以直接在下方輸入框問「我之前說過什麼」。</p>
+          </div>
+          <div class="planet-list">
+            ${MEMORY_CLUSTERS.map(cl => `
+              <button type="button" class="p-row" data-mid="${cl.id}" data-selected="${activeMemoryFilter === cl.id}">
+                <span class="p-dot" style="background:${cl.color};"></span>
+                <div class="p-info">
+                  <div class="p-name">${cl.name}</div>
+                  <div class="p-sub">${cl.samples[0]}</div>
+                </div>
+                <span class="p-count">${cl.count} 篇</span>
+              </button>
+            `).join('')}
+          </div>
+          ${(() => {
+            const cl = MEMORY_CLUSTERS.find(c => c.id === activeMemoryFilter) || MEMORY_CLUSTERS[0];
+            return `
+              <div class="s-card">
+                <div class="s-card-title">${cl.name}・代表紀錄</div>
+                <div style="display:flex;flex-direction:column;gap:7px;margin-top:8px;">
+                  ${cl.samples.map(s => `<div style="font-size:12px;padding:8px 10px;border-radius:9px;background:var(--panel-solid);border:1px solid var(--border);">• ${s}</div>`).join('')}
+                </div>
+              </div>
+            `;
+          })()}
+        `;
+        box.querySelectorAll('[data-mid]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeMemoryFilter = (activeMemoryFilter === btn.dataset.mid) ? null : btn.dataset.mid;
+            renderExploreSidebar();
+          });
+        });
+        return;
+      }
+
+      const p = focusedPlanet || selectedPlanet;
+      const isWarn = p.status === 'warn' && yellowCount > 0;
+      box.innerHTML = `
+        <div class="s-card" style="border-color:${p.color}66;">
+          <div class="s-card-title">
+            <span style="display:flex;align-items:center;gap:8px;">
+              <span class="p-dot" style="background:${p.color};"></span>
+              ${p.name}
+            </span>
+            <span class="tag ${isWarn ? 'tag-warn' : ''}">${isWarn ? '🟡 ' + p.statusText : '🟢 ' + p.statusText}</span>
+          </div>
+          <p class="s-desc">${p.desc}</p>
+          <div style="display:flex;gap:7px;margin-top:11px;flex-wrap:wrap;">
+            <button type="button" class="btn-go" id="btn-ask-planet">🎙️ 對這顆星下指令</button>
+            ${focusedPlanet
+              ? `<button type="button" class="btn-alt" id="btn-zoom-out">↩ 回全景</button>`
+              : `<button type="button" class="btn-alt" id="btn-zoom-in">🔍 鑽進看子系統</button>`}
+          </div>
+          <div class="sub-grid">
+            ${p.children.map((ch, idx) => `
+              <button type="button" class="sub-btn" data-ch-idx="${idx}">
+                <div class="sub-btn-t">${ch.name}</div>
+                <div class="sub-btn-s">${ch.sub}</div>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div style="font-size:12px;font-weight:700;color:var(--muted);padding:0 2px;">八大星系快速切換（點一下聚焦、不用盲找）</div>
+        <div class="planet-list">
+          ${PLANETS.map(pl => {
+            const w = pl.status === 'warn' && yellowCount > 0;
+            return `
+              <button type="button" class="p-row" data-pid="${pl.id}" data-selected="${p.id === pl.id}">
+                <span class="p-dot" style="background:${pl.color};"></span>
+                <div class="p-info">
+                  <div class="p-name">${pl.name}${w ? ' 🟡' : ''}</div>
+                  <div class="p-sub">${pl.short}</div>
+                </div>
+                <span class="p-count">${pl.count}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      document.getElementById('btn-ask-planet').addEventListener('click', () => triggerCommand(p.sampleCmd));
+      const zin = document.getElementById('btn-zoom-in');
+      if (zin) zin.addEventListener('click', () => drillInto(p));
+      const zout = document.getElementById('btn-zoom-out');
+      if (zout) zout.addEventListener('click', exitDrill);
+
+      box.querySelectorAll('[data-ch-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const ch = p.children[Number(btn.dataset.chIdx)];
+          if (ch) triggerCommand(ch.cmd);
+        });
+      });
+
+      box.querySelectorAll('[data-pid]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const pl = PLANETS.find(x => x.id === btn.dataset.pid);
+          if (pl) {
+            focusedPlanet = null;
+            updateBreadcrumb();
+            selectPlanet(pl);
+          }
+        });
+      });
+    }
+
+    // =========================================================
+    // 5. JARVIS COMMAND & VISUAL CONFIRMATION CARD ENGINE
+    // =========================================================
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    function pickScenario(text) {
+      for (const sc of SCENARIOS) {
+        if (sc.match.test(text)) return sc;
+      }
+      return SCENARIOS[0];
+    }
+
+    function triggerCommand(rawText) {
+      const text = rawText.trim();
+      if (!text) return;
+      if (execTimer) { clearInterval(execTimer); execTimer = null; }
+
+      // Return to galaxy view so Coach sees ripple beams light up!
+      setMode('galaxy');
+      focusedPlanet = null;
+      updateBreadcrumb();
+
+      const sc = pickScenario(text);
+      currentCandidateIdx = 0;
+
+      const targetPlanet = PLANETS.find(p => p.id === sc.planetId) || PLANETS[0];
+      selectedPlanet = targetPlanet;
+      activeRippleIds = [sc.planetId];
+
+      switchSideTab('jarvis');
+      renderJarvisConfirm(text, sc);
+    }
+
+    function renderJarvisConfirm(userText, sc) {
+      const box = document.getElementById('side-jarvis');
+      const cand = sc.candidates[currentCandidateIdx];
+      const hasMore = sc.candidates.length > 1;
+
+      box.innerHTML = `
+        <div class="bubble-u">${escapeHtml(userText)}</div>
+        <div class="bubble-j">${escapeHtml(sc.intro)}</div>
+        <div class="confirm-card">
+          <div class="c-head">
+            <div class="c-icon">${cand.icon}</div>
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:3px;">
+                <span class="tag tag-gold">${cand.tag}</span>
+                <span style="font-size:11px;color:var(--muted);">候選 ${currentCandidateIdx + 1}/${sc.candidates.length}</span>
+              </div>
+              <div class="c-title">${cand.title}</div>
+              <div class="c-meta">${cand.meta}</div>
+            </div>
+          </div>
+          <div class="c-preview">
+            <div><strong>畫面摘要：</strong>${cand.preview}</div>
+            <div style="color:var(--muted);margin-top:4px;"><strong>牽一髮動全身預告：</strong>${cand.rippleNote}</div>
+          </div>
+          <div class="c-actions">
+            <button type="button" class="btn-go" id="btn-run-now">✅ 就是這個，馬上開始！</button>
+            ${hasMore ? `<button type="button" class="btn-alt" id="btn-switch-cand">🔁 換下一個</button>` : ''}
+          </div>
+        </div>
+        <div id="live-prog-mount"></div>
+      `;
+
+      document.getElementById('btn-run-now').addEventListener('click', () => executeScenario(sc));
+      const sw = document.getElementById('btn-switch-cand');
+      if (sw) {
+        sw.addEventListener('click', () => {
+          currentCandidateIdx = (currentCandidateIdx + 1) % sc.candidates.length;
+          renderJarvisConfirm(userText, sc);
+        });
+      }
+    }
+
+    function executeScenario(sc) {
+      if (execTimer) { clearInterval(execTimer); execTimer = null; }
+      const btn = document.getElementById('btn-run-now');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '⚡ 軍師背景連動執行中...';
+      }
+
+      // Light up ripple beams across the galaxy!
+      activeRippleIds = sc.ripplePlanets;
+      const names = sc.ripplePlanets.map(id => (PLANETS.find(p => p.id === id) || {}).name).filter(Boolean);
+      const banner = document.getElementById('ripple-banner');
+      banner.classList.add('show');
+      document.getElementById('ripple-banner-text').textContent = `已串聯 ${names.length} 顆星球自動聯動：${names.join(' → ')}`;
+
+      const mount = document.getElementById('live-prog-mount');
+      let stepIdx = 0;
+
+      function paint() {
+        const pct = Math.min(100, Math.max(15, Math.round((stepIdx / sc.steps.length) * 100)));
+        mount.innerHTML = `
+          <div class="prog-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;">
+              <span>⚡ 即時連動進度</span>
+              <span style="color:var(--accent);">${pct}%</span>
+            </div>
+            <div class="prog-track"><div class="prog-fill" style="width:${pct}%;"></div></div>
+            ${sc.steps.map((s, i) => {
+              const done = i < stepIdx;
+              const act = i === stepIdx;
+              return `
+                <div class="prog-step ${done ? 'done' : (act ? 'active' : '')}">
+                  <span>${done ? '✅' : (act ? '⏳' : '⬜')}</span>
+                  <div>
+                    <div style="font-weight:700;">${i + 1}/${sc.steps.length} ${s.t}</div>
+                    <div style="color:var(--muted);margin-top:2px;">連動：${s.sub}</div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      paint();
+      execTimer = setInterval(() => {
+        stepIdx += 1;
+        paint();
+        if (stepIdx >= sc.steps.length) {
+          clearInterval(execTimer);
+          execTimer = null;
+          if (btn) btn.textContent = '✅ 全部連動完成';
+          if (sc.id === 'yellow') {
+            yellowCount = 0;
+            const yb = document.getElementById('btn-yellow');
+            yb.textContent = '🟢 0 處黃燈';
+            yb.classList.remove('chip-warn');
+            yb.style.color = 'var(--ok)';
+            yb.style.borderColor = 'var(--ok)';
+          }
+          const doneEl = document.createElement('div');
+          doneEl.className = 's-card';
+          doneEl.style.borderColor = 'var(--ok)';
+          doneEl.style.background = 'var(--ok-soft)';
+          doneEl.innerHTML = `
+            <div style="font-size:12px;font-weight:800;color:var(--ok);margin-bottom:4px;">🎉 賈維斯完工回報（已同步通知 Telegram）</div>
+            <div style="font-size:13px;line-height:1.55;">${escapeHtml(sc.done)}</div>
+          `;
+          mount.appendChild(doneEl);
+          mount.scrollIntoView({ behavior: 'smooth', block: 'end' });
+        }
+      }, 780);
+    }
+
+    // Default Jarvis welcome state
+    function renderJarvisWelcome() {
+      document.getElementById('side-jarvis').innerHTML = `
+        <div class="s-card">
+          <div class="s-card-title">💬 賈維斯總櫃檯・隨時聽您說 <span class="tag">待命中</span></div>
+          <p class="s-desc">
+            您只要在底部輸入框（或按 🎙️ 用說的）講一句模糊的話，我會立刻從「宇宙總名冊」幫您鎖定目標，跳出<strong>視覺確認卡</strong>，點一下就自動牽一髮動全身！
+          </p>
+        </div>
+        <div style="font-size:12px;font-weight:700;color:var(--muted);">馬上試試看這幾句：</div>
+        <div class="planet-list">
+          <button type="button" class="p-row" data-try="昨天那個校友會頁面，幫我把播放鈕調到正中間">
+            <span>🎵</span><div class="p-info"><div class="p-name">改網頁不用貼網址</div><div class="p-sub">「昨天那個校友會頁面，把播放鈕調正中間」</div></div>
+          </button>
+          <button type="button" class="p-row" data-try="大樹小講下個月加一場台中場，幫我全部連動做好">
+            <span>🌳</span><div class="p-info"><div class="p-name">開活動一次連動 5 處</div><div class="p-sub">「大樹小講下個月加一場台中場」</div></div>
+          </button>
+          <button type="button" class="p-row" data-try="真鑫這週來賓 6 位、一對一 18 次，幫我更新戰報">
+            <span>📊</span><div class="p-info"><div class="p-name">動嘴更新分會戰情</div><div class="p-sub">「真鑫這週來賓 6 位、一對一 18 次」</div></div>
+          </button>
+          <button type="button" class="p-row" data-try="今天哪裡亮黃燈？可以自己修的幫我處理掉">
+            <span>🟡</span><div class="p-info"><div class="p-name">自動巡檢與消滅黃燈</div><div class="p-sub">「今天哪裡亮黃燈？能修的先幫我修」</div></div>
+          </button>
+        </div>
+      `;
+      document.querySelectorAll('[data-try]').forEach(b => {
+        b.addEventListener('click', () => triggerCommand(b.dataset.try));
+      });
+    }
+
+    // Mode 3: Playbooks Overlay
+    function renderPlaybooks() {
+      const grid = document.getElementById('flow-grid');
+      const cards = [
+        { icon: '🌳', title: '加開一場新活動（五連動）', desc: '建報名場次 → 更新官網 → 寫入行程總表 → 自動收錄大樹入口 → 排前一天提醒。', cmd: '大樹小講下個月加一場台中場，幫我全部連動做好' },
+        { icon: '🎨', title: '新作品上架永不漏收', desc: '不論 Mac、聯想、Muse 做完作品，走同一總閘門：自檢 → 上線 → 置頂大樹入口 → 群組通知。', cmd: '幫我把剛做好的作品自動收錄進大樹入口並通知群組' },
+        { icon: '🎵', title: '模糊口語改網頁（免貼網址）', desc: '只說「昨天那個校友會」，系統先跳視覺確認卡防改錯頁，點一下即刻開工回報進度。', cmd: '昨天那個校友會頁面，幫我把播放鈕調到正中間' },
+        { icon: '📊', title: 'BNI 分會戰情＋幹部短文', desc: '口頭報出本週數字，自動寫入戰情站重畫曲線，並舉一反三產出幹部鼓勵短文。', cmd: '真鑫這週來賓 6 位、一對一 18 次，幫我更新戰報' },
+        { icon: '🟡', title: '一鍵清修系統黃燈', desc: '自動巡檢 8 顆星球，能安全自癒的直接修成綠燈，需要您拍板的收成簡短一張卡。', cmd: '今天哪裡亮黃燈？可以自己修的幫我處理掉' }
+      ];
+      grid.innerHTML = cards.map((c, idx) => `
+        <div class="flow-card" data-fc="${idx}">
+          <div style="font-size:26px;margin-bottom:8px;">${c.icon}</div>
+          <div style="font-size:15px;font-weight:800;margin-bottom:6px;">${c.title}</div>
+          <div style="font-size:13px;color:var(--muted);line-height:1.55;margin-bottom:12px;">${c.desc}</div>
+          <span class="tag tag-gold">▶ 點此立即演練星系流光</span>
+        </div>
+      `).join('');
+      grid.querySelectorAll('[data-fc]').forEach(el => {
+        el.addEventListener('click', () => triggerCommand(cards[Number(el.dataset.fc)].cmd));
+      });
+    }
+
+    // Mode Switcher
+    function setMode(m) {
+      mode = m;
+      document.querySelectorAll('.mode-btn').forEach(b => b.dataset.active = (b.dataset.mode === m));
+      document.getElementById('flow-overlay').classList.toggle('show', m === 'scripts');
+      updateBreadcrumb();
+      if (m !== 'scripts') renderExploreSidebar();
+    }
+    document.querySelectorAll('.mode-btn').forEach(b => {
+      b.addEventListener('click', () => setMode(b.dataset.mode));
+    });
+
+    // Command Bar & Voice Input (Web Speech API zh-TW)
+    document.getElementById('cmd-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const inp = document.getElementById('cmd-input');
+      if (inp.value.trim()) {
+        triggerCommand(inp.value);
+        inp.value = '';
+      }
+    });
+    document.querySelectorAll('.q-chip').forEach(c => {
+      c.addEventListener('click', () => triggerCommand(c.dataset.cmd));
+    });
+    document.getElementById('btn-yellow').addEventListener('click', () => {
+      triggerCommand('今天哪裡亮黃燈？可以自己修的幫我處理掉');
+    });
+
+    const voiceBtn = document.getElementById('btn-voice');
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRec) {
+      const rec = new SpeechRec();
+      rec.lang = 'zh-TW';
+      rec.interimResults = false;
+      rec.onstart = () => voiceBtn.classList.add('listening');
+      rec.onend = () => voiceBtn.classList.remove('listening');
+      rec.onresult = e => {
+        const transcript = e.results[0][0].transcript;
+        document.getElementById('cmd-input').value = transcript;
+        triggerCommand(transcript);
+      };
+      voiceBtn.addEventListener('click', () => {
+        try { rec.start(); } catch (_) {}
+      });
+    } else {
+      voiceBtn.title = '此瀏覽器不支援直接語音輸入，請直接打字或用手機鍵盤麥克風';
+      voiceBtn.addEventListener('click', () => {
+        const inp = document.getElementById('cmd-input');
+        inp.focus();
+        inp.placeholder = '請直接用鍵盤麥克風或打字告訴賈維斯...';
+      });
+    }
+
+    // Theme & Modal & Mobile Drawer
+    const themeBtn = document.getElementById('btn-theme');
+    themeBtn.addEventListener('click', () => {
+      document.body.classList.toggle('light');
+      themeBtn.textContent = document.body.classList.contains('light') ? '🌙' : '☀️';
+    });
+
+    const modalBg = document.getElementById('modal-bg');
+    document.getElementById('btn-connect').addEventListener('click', () => modalBg.classList.add('show'));
+    document.getElementById('btn-modal-close').addEventListener('click', () => modalBg.classList.remove('show'));
+    document.getElementById('btn-modal-ok').addEventListener('click', () => modalBg.classList.remove('show'));
+    modalBg.addEventListener('click', e => { if (e.target === modalBg) modalBg.classList.remove('show'); });
+
+    document.getElementById('btn-mobile-side').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.toggle('open');
+    });
+
+    // Init
+    updateBreadcrumb();
+    renderExploreSidebar();
+    renderJarvisWelcome();
+    renderPlaybooks();
+  </script>
+</body>
+</html>
