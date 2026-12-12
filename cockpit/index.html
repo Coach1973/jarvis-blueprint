@@ -1757,7 +1757,7 @@
         let pScore = 0;
         const pHay = `${p.name} ${p.short} ${p.desc}`.toLowerCase();
         for (const kw of (extraHints[p.id] || [])) {
-          if (low.includes(kw)) pScore += 5;
+          if (low.includes(kw)) pScore += 8;
         }
         // 比對中文 2 字片
         for (let i = 0; i < text.length - 1; i++) {
@@ -1784,8 +1784,8 @@
         }
       }
 
-      const matched = (bestScore >= 5 && bestPlanet) ? bestPlanet : (PLANETS.find(p => p.id === 'ai') || PLANETS[0]);
-      if (bestScore < 5) bestChild = null;
+      const matched = (bestScore >= 7 && bestPlanet) ? bestPlanet : (PLANETS.find(p => p.id === 'ai') || PLANETS[0]);
+      if (bestScore < 7) bestChild = null;
       const ripple = [matched.id, ...(matched.linksTo || ['workflow', 'works']).slice(0, 2)];
       const targetTitle = bestChild ? `${matched.name}・${bestChild.name}` : `${matched.name}（交給背景軍師處理）`;
       const targetMeta = bestChild
