@@ -2043,6 +2043,181 @@
     renderExploreSidebar();
     renderJarvisWelcome();
     renderPlaybooks();
+
+    // =========================================================
+    // 6. DUAL-MODE AUTO-CONNECT (Live Mac /api/jarvis-v2/* vs Safe Demo)
+    // =========================================================
+    let liveConnected = false;
+    async function probeLiveBackend() {
+      // 只在非 github.io 網域（例如 event.bymyway.com 或 localhost）才探測真實後台
+      if (location.hostname.endsWith('github.io')) return;
+      try {
+        const res = await fetch('/api/jarvis-v2/health', { credentials: 'include' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data || !data.ok) return;
+        liveConnected = Boolean(data.authed);
+        const btnConn = document.getElementById('btn-connect');
+        if (btnConn) {
+          btnConn.textContent = liveConnected
+            ? `🟢 真機連線（${data.catalog_total} 筆）`
+            : `🔑 已接後台（待登入）`;
+        }
+        // 更新八大星系真實筆數與黃燈數
+        if (data.planets) {
+          PLANETS.forEach(p => {
+            if (data.planets[p.id] && typeof data.planets[p.id].count === 'number') {
+              p.count = data.planets[p.id].count;
+            }
+          });
+          document.getElementById('hud-summary').innerHTML =
+            `<strong>8</strong> 顆星球・<strong>${data.catalog_total}</strong> 筆宇宙總名冊・<strong>853</strong> 篇記憶`;
+          renderExploreSidebar();
+        }
+        if (typeof data.yellow_count === 'number') {
+          yellowCount = data.yellow_count;
+          const yb = document.getElementById('btn-yellow');
+          yb.textContent = yellowCount > 0 ? `🟡 ${yellowCount} 處黃燈` : '🟢 0 處黃燈';
+        }
+      } catch (_) {
+        // 找不到後台就靜默留在安全體驗模式
+      }
+    }
+
+    // 若已登入真機後台，覆寫 triggerCommand 走 /api/jarvis-v2/resolve → confirm → wait 真進度！
+    const _demoTrigger = triggerCommand;
+    triggerCommand = async function (rawText) {
+      if (!liveConnected) return _demoTrigger(rawText);
+      const text = rawText.trim();
+      if (!text) return;
+      if (execTimer) { clearInterval(execTimer); execTimer = null; }
+      setMode('galaxy');
+      focusedPlanet = null;
+      updateBreadcrumb();
+      switchSideTab('jarvis');
+
+      const box = document.getElementById('side-jarvis');
+      box.innerHTML = `<div class="bubble-u">${escapeHtml(text)}</div><div class="bubble-j">🔎 正在從您的宇宙總名冊鎖定目標…</div>`;
+
+      try {
+        const r = await fetch('/api/jarvis-v2/resolve', {
+          method: 'POST', credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: text })
+        });
+        const data = await r.json();
+        if (!data.ok) throw new Error(data.error || '查詢失敗');
+
+        const cands = (data.candidates || []).map(c => ({
+          raw: c,
+          icon: c.planet_icon || '🪐',
+          tag: `${c.planet_name || '大樹宇宙'}・真實名冊`,
+          title: c.title,
+          meta: c.url || c.source || '',
+          preview: c.summary || c.title,
+          rippleNote: data.sensitive_warning
+            ? `⚠️ ${data.sensitive_warning}`
+            : `點下確認後將由 Mac 背景軍師執行，並自動刷新宇宙總名冊。`
+        }));
+        if (!cands.length) {
+          cands.push({
+            raw: { planet: data.inferred_planet, planet_name: data.inferred_planet_name, title: data.inferred_planet_name },
+            icon: '🛸', tag: data.inferred_planet_name, title: `交辦給「${data.inferred_planet_name}」`,
+            meta: '直接轉交背景軍師判斷執行', preview: text,
+            rippleNote: data.sensitive_warning ? `⚠️ ${data.sensitive_warning}` : '確認後即時顯示 4 步進度。'
+          });
+        }
+        const liveSc = {
+          id: 'live',
+          planetId: data.inferred_planet || 'works',
+          ripplePlanets: (cands[0].raw && cands[0].raw.ripple_planets) || [data.inferred_planet || 'works', 'workflow', 'works'],
+          intro: data.intro,
+          candidates: cands,
+          steps: (data.proposed_steps || []).map(s => ({ t: s.label, sub: s.sub })),
+          isLive: true,
+          userText: text
+        };
+        selectedPlanet = PLANETS.find(p => p.id === liveSc.planetId) || PLANETS[0];
+        activeRippleIds = [liveSc.planetId];
+        currentCandidateIdx = 0;
+        renderJarvisConfirm(text, liveSc);
+      } catch (err) {
+        box.innerHTML = `<div class="bubble-u">${escapeHtml(text)}</div><div class="bubble-j">⚠️ 連線後台時遇到狀況（${escapeHtml(err.message)}），已先切換回安全示範回應。</div>`;
+      }
+    };
+
+    const _demoExec = executeScenario;
+    executeScenario = async function (sc) {
+      if (!sc.isLive) return _demoExec(sc);
+      const btn = document.getElementById('btn-run-now');
+      if (btn) { btn.disabled = true; btn.textContent = '⚡ 已派給 Mac 背景軍師...'; }
+      const chosen = sc.candidates[currentCandidateIdx];
+      activeRippleIds = sc.ripplePlanets;
+      const names = sc.ripplePlanets.map(id => (PLANETS.find(p => p.id === id) || {}).name).filter(Boolean);
+      const banner = document.getElementById('ripple-banner');
+      banner.classList.add('show');
+      document.getElementById('ripple-banner-text').textContent = `真機聯動中：${names.join(' → ')}`;
+
+      const mount = document.getElementById('live-prog-mount');
+      function paintTask(task) {
+        const steps = task.steps || [];
+        const doneN = steps.filter(s => s.status === 'done').length;
+        const pct = task.status === 'done' ? 100 : Math.max(15, Math.round((doneN / Math.max(1, steps.length)) * 100));
+        mount.innerHTML = `
+          <div class="prog-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;">
+              <span>⚡ Mac 軍師即時進度</span>
+              <span style="color:var(--accent);">${pct}%</span>
+            </div>
+            <div class="prog-track"><div class="prog-fill" style="width:${pct}%;"></div></div>
+            ${steps.map((s, i) => `
+              <div class="prog-step ${s.status === 'done' ? 'done' : (s.status === 'running' ? 'active' : '')}">
+                <span>${s.status === 'done' ? '✅' : (s.status === 'running' ? '⏳' : (s.status === 'failed' ? '⚠️' : '⬜'))}</span>
+                <div>
+                  <div style="font-weight:700;">${i + 1}/${steps.length} ${escapeHtml(s.label || '')}</div>
+                  <div style="color:var(--muted);margin-top:2px;">${escapeHtml(s.note || s.sub || '')}</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      try {
+        const r = await fetch('/api/jarvis-v2/confirm', {
+          method: 'POST', credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: sc.userText, target: chosen ? chosen.raw : {} })
+        });
+        const data = await r.json();
+        if (!data.ok) throw new Error(data.error || '派工失敗');
+        let task = data.task;
+        paintTask(task);
+
+        // 事件驅動長輪詢（後台一步完成立刻回傳，不做空轉）
+        let guard = 0;
+        while (task.status !== 'done' && task.status !== 'failed' && guard < 40) {
+          guard++;
+          const wr = await fetch(`/api/jarvis-v2/wait?tid=${encodeURIComponent(task.id)}&since_step=${task.current_step || 0}`, { credentials: 'include' });
+          const wd = await wr.json();
+          if (wd.ok && wd.task) {
+            task = wd.task;
+            paintTask(task);
+          }
+        }
+        if (btn) btn.textContent = task.status === 'done' ? '✅ Mac 軍師已完成' : '⚠️ 未全部完成';
+        const doneEl = document.createElement('div');
+        doneEl.className = 's-card';
+        doneEl.style.borderColor = task.status === 'done' ? 'var(--ok)' : 'var(--warn)';
+        doneEl.innerHTML = `<div style="font-size:12px;font-weight:800;margin-bottom:4px;">${task.status === 'done' ? '🎉 軍師完工回報' : '⚠️ 軍師回報'}</div><div style="font-size:13px;line-height:1.55;white-space:pre-line;">${escapeHtml(task.result || '處理結束')}</div>`;
+        mount.appendChild(doneEl);
+      } catch (err) {
+        if (btn) btn.textContent = '⚠️ 派工未送出';
+        mount.innerHTML = `<div class="s-card" style="border-color:var(--warn);">無法送出任務：${escapeHtml(err.message)}</div>`;
+      }
+    };
+
+    probeLiveBackend();
   </script>
 </body>
 </html>
