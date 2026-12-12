@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>賈維斯星球・領航版｜大樹教練直覺聯動駕駛艙</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛸</text></svg>" />
   <meta property="og:title" content="賈維斯星球・領航版｜大樹教練直覺聯動駕駛艙" />
   <meta property="og:description" content="綜合 Mac 版、3D 版、Muse 版優點的全新獨立構想版：動嘴下指令 → 視覺跳確認卡 → 星系流光展現牽一髮動全身與即時進度。" />
   <style>
@@ -274,30 +275,38 @@
     }
     .hud-pill strong { color: var(--text); }
 
-    /* Active Ripple Toast on Canvas */
+    /* Active Ripple Toast on Canvas (compact pill above command dock, zero planet overlap) */
     .ripple-banner {
       position: absolute;
-      top: 58px;
-      left: 14px;
-      max-width: 440px;
-      padding: 10px 14px;
-      border-radius: 14px;
+      bottom: 112px;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: calc(100% - 28px);
+      padding: 7px 14px;
+      border-radius: 999px;
       background: var(--panel);
       border: 1.5px solid var(--accent);
       backdrop-filter: blur(14px);
       box-shadow: var(--shadow);
       z-index: 12;
       display: none;
-      font-size: 13px;
+      font-size: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .ripple-banner.show { display: block; }
+    .ripple-banner.show {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
     .ripple-banner-title {
       font-weight: 800;
       color: var(--accent);
-      margin-bottom: 2px;
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+      flex-shrink: 0;
     }
 
     /* Bottom Floating Command Bar */
@@ -1905,6 +1914,7 @@
       mode = m;
       document.querySelectorAll('.mode-btn').forEach(b => b.dataset.active = (b.dataset.mode === m));
       document.getElementById('flow-overlay').classList.toggle('show', m === 'scripts');
+      if (m !== 'galaxy') document.getElementById('ripple-banner').classList.remove('show');
       updateBreadcrumb();
       if (m !== 'scripts') renderExploreSidebar();
     }
