@@ -121,20 +121,23 @@
 
     .mode-switch {
       display: flex;
-      gap: 4px;
+      gap: 3px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 3px;
       overflow-x: auto;
+      scrollbar-width: none;
+      flex-shrink: 0;
     }
+    .mode-switch::-webkit-scrollbar { display: none; }
     .mode-btn {
       border: none;
       background: transparent;
       color: var(--muted);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
-      padding: 6px 12px;
+      padding: 6px 10px;
       border-radius: 9px;
       cursor: pointer;
       white-space: nowrap;
@@ -749,6 +752,23 @@
       }
       .command-dock { bottom: 12px; }
     }
+    .login-field {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+    .login-field:focus { border-color: var(--border-strong); }
+    .login-err {
+      font-size: 12.5px;
+      color: #f87171;
+      min-height: 18px;
+      margin-top: 2px;
+    }
   </style>
 </head>
 <body>
@@ -760,7 +780,7 @@
         <div class="brand-logo">🛸</div>
         <div>
           <div class="brand-title">賈維斯星球・領航版</div>
-          <div class="brand-sub">大樹教練直覺聯動駕駛艙（獨立體驗版）</div>
+          <div class="brand-sub" id="brand-sub">大樹教練直覺聯動駕駛艙（獨立體驗版）</div>
         </div>
       </div>
 
@@ -771,12 +791,12 @@
       </div>
 
       <div class="telemetry">
-        <span class="chip-stat hide-sm"><span class="pulse-dot"></span> Mac SSD 80%・35°C</span>
-        <span class="chip-stat hide-sm">外接 25%</span>
+        <span class="chip-stat hide-sm" id="chip-mac-ssd"><span class="pulse-dot"></span> Mac SSD 80%・35°C</span>
+        <span class="chip-stat hide-sm" id="chip-ext-ssd">外接 25%</span>
         <button type="button" id="btn-yellow" class="chip-stat chip-warn">🟡 1 處黃燈</button>
         <button type="button" id="btn-connect" class="icon-btn hide-sm">🔒 體驗模式</button>
-        <a href="../manual/" class="icon-btn hide-sm">📖 說明書</a>
-        <a href="../" class="icon-btn hide-sm">📘 計畫書</a>
+        <a href="../manual/" id="link-manual" class="icon-btn hide-sm">📖 說明書</a>
+        <a href="../" id="link-plan" class="icon-btn hide-sm">📘 計畫書</a>
         <button type="button" id="btn-theme" class="icon-btn" title="切換明暗模式">☀️</button>
         <button type="button" id="btn-mobile-side" class="icon-btn mobile-drawer-btn">📋 面板</button>
       </div>
@@ -844,25 +864,27 @@
     </div>
   </div>
 
-  <!-- Safe Mode Info Modal -->
+  <!-- Connection / Login / Safe Mode Modal -->
   <div class="modal-bg" id="modal-bg">
     <div class="modal">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <strong style="font-size:16px;">🔒 安全隔離・獨立體驗模式</strong>
+        <strong style="font-size:16px;" id="modal-title">🔒 安全隔離・獨立體驗模式</strong>
         <button type="button" id="btn-modal-close" class="icon-btn">✕ 關閉</button>
       </div>
-      <p style="font-size:13px;color:var(--muted);line-height:1.65;margin:0 0 12px;">
-        教練請放心！這個「領航版」完全獨立運作在 GitHub Pages，<strong>不會碰到您 Mac 裡任何正在跑的系統、資料庫、或原本的 Mac 版／Muse 版／3D 版賈維斯星球</strong>。
-      </p>
-      <div class="s-card" style="margin-bottom:14px;">
-        <div style="font-size:13px;font-weight:700;margin-bottom:6px;">等您實際操作一陣子、確認喜歡這個介面後：</div>
-        <div style="font-size:12px;color:var(--muted);line-height:1.6;">
-          1. 只要把這頁接回您既有的 <code>event.bymyway.com</code> 登入與總櫃檯介面<br />
-          2. 再加上「活的宇宙總名冊」與「一鍵五連動總閘門」<br />
-          3. 就能無痛升級成您的正式總部，舊版通通保留做歷史存檔！
+      <div id="modal-body-mount">
+        <p style="font-size:13px;color:var(--muted);line-height:1.65;margin:0 0 12px;">
+          教練請放心！這個「領航版」完全獨立運作在 GitHub Pages，<strong>不會碰到您 Mac 裡任何正在跑的系統、資料庫、或原本的 Mac 版／Muse 版／3D 版賈維斯星球</strong>。
+        </p>
+        <div class="s-card" style="margin-bottom:14px;">
+          <div style="font-size:13px;font-weight:700;margin-bottom:6px;">等您實際操作一陣子、確認喜歡這個介面後：</div>
+          <div style="font-size:12px;color:var(--muted);line-height:1.6;">
+            1. 只要把這頁接回您既有的 <code>event.bymyway.com</code> 登入與總櫃檯介面<br />
+            2. 再加上「活的宇宙總名冊」與「一鍵五連動總閘門」<br />
+            3. 就能無痛升級成您的正式總部，舊版通通保留做歷史存檔！
+          </div>
         </div>
+        <button type="button" id="btn-modal-ok" class="btn-go" style="width:100%;">知道了，繼續體驗！</button>
       </div>
-      <button type="button" id="btn-modal-ok" class="btn-go" style="width:100%;">知道了，繼續體驗！</button>
     </div>
   </div>
 
@@ -1842,8 +1864,16 @@
       const box = document.getElementById('side-jarvis');
       const cand = sc.candidates[currentCandidateIdx];
       const hasMore = sc.candidates.length > 1;
+      const tagClass = cand.tagClass || 'tag-gold';
+      const unauthedBanner = (backendDetected && !liveConnected && !sc.isLive)
+        ? `<div class="s-card" style="border-color:var(--warn);background:var(--warn-soft);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+             <span style="font-size:12px;line-height:1.5;">🔑 尚未登入正式站，目前為體驗預覽；登入後才會真的連線 Mac 軍師。</span>
+             <button type="button" class="btn-alt" id="btn-inline-login" style="padding:5px 10px;font-size:12px;">立即登入</button>
+           </div>`
+        : '';
 
       box.innerHTML = `
+        ${unauthedBanner}
         <div class="bubble-u">${escapeHtml(userText)}</div>
         <div class="bubble-j">${escapeHtml(sc.intro)}</div>
         <div class="confirm-card">
@@ -1851,16 +1881,16 @@
             <div class="c-icon">${cand.icon}</div>
             <div style="flex:1;min-width:0;">
               <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:3px;">
-                <span class="tag tag-gold">${cand.tag}</span>
+                <span class="tag ${tagClass}">${escapeHtml(cand.tag)}</span>
                 <span style="font-size:11px;color:var(--muted);">候選 ${currentCandidateIdx + 1}/${sc.candidates.length}</span>
               </div>
-              <div class="c-title">${cand.title}</div>
-              <div class="c-meta">${cand.meta}</div>
+              <div class="c-title">${escapeHtml(cand.title)}</div>
+              <div class="c-meta">${escapeHtml(cand.meta)}</div>
             </div>
           </div>
           <div class="c-preview">
-            <div><strong>畫面摘要：</strong>${cand.preview}</div>
-            <div style="color:var(--muted);margin-top:4px;"><strong>牽一髮動全身預告：</strong>${cand.rippleNote}</div>
+            <div><strong>畫面摘要：</strong>${escapeHtml(cand.preview)}</div>
+            <div style="color:var(--muted);margin-top:4px;"><strong>牽一髮動全身預告：</strong>${escapeHtml(cand.rippleNote)}</div>
           </div>
           <div class="c-actions">
             <button type="button" class="btn-go" id="btn-run-now">✅ 就是這個，馬上開始！</button>
@@ -1870,6 +1900,8 @@
         <div id="live-prog-mount"></div>
       `;
 
+      const inl = document.getElementById('btn-inline-login');
+      if (inl) inl.addEventListener('click', openConnectModal);
       document.getElementById('btn-run-now').addEventListener('click', () => executeScenario(sc));
       const sw = document.getElementById('btn-switch-cand');
       if (sw) {
@@ -2014,7 +2046,7 @@
       document.getElementById('flow-overlay').classList.toggle('show', m === 'scripts');
       if (m !== 'galaxy') document.getElementById('ripple-banner').classList.remove('show');
       updateBreadcrumb();
-      if (m !== 'scripts') renderExploreSidebar();
+      renderExploreSidebar();
     }
     document.querySelectorAll('.mode-btn').forEach(b => {
       b.addEventListener('click', () => setMode(b.dataset.mode));
@@ -2033,7 +2065,7 @@
       c.addEventListener('click', () => triggerCommand(c.dataset.cmd));
     });
     document.getElementById('btn-yellow').addEventListener('click', () => {
-      triggerCommand('今天哪裡亮黃燈？可以自己修的幫我處理掉');
+      handleYellowButtonClick();
     });
 
     const voiceBtn = document.getElementById('btn-voice');
@@ -2127,9 +2159,10 @@
     });
 
     const modalBg = document.getElementById('modal-bg');
-    document.getElementById('btn-connect').addEventListener('click', () => modalBg.classList.add('show'));
+    document.getElementById('btn-connect').addEventListener('click', () => openConnectModal());
     document.getElementById('btn-modal-close').addEventListener('click', () => modalBg.classList.remove('show'));
-    document.getElementById('btn-modal-ok').addEventListener('click', () => modalBg.classList.remove('show'));
+    const _initOkBtn = document.getElementById('btn-modal-ok');
+    if (_initOkBtn) _initOkBtn.addEventListener('click', () => modalBg.classList.remove('show'));
     modalBg.addEventListener('click', e => { if (e.target === modalBg) modalBg.classList.remove('show'); });
 
     document.getElementById('btn-mobile-side').addEventListener('click', () => {
@@ -2145,7 +2178,202 @@
     // =========================================================
     // 6. DUAL-MODE AUTO-CONNECT (Live Mac /api/jarvis-v2/* vs Safe Demo)
     // =========================================================
+    let backendDetected = false;
     let liveConnected = false;
+    let liveYellowItems = [];
+    let liveHealthData = null;
+
+    // 在正式站（event.bymyway.com）或本機測試時，把「說明書／計畫書」改指向獨立公開網址，避免相對路徑 404
+    if (!location.hostname.endsWith('github.io')) {
+      const lm = document.getElementById('link-manual');
+      const lp = document.getElementById('link-plan');
+      if (lm) {
+        lm.href = 'https://coach1973.github.io/jarvis-blueprint/manual/';
+        lm.target = '_blank';
+        lm.rel = 'noopener';
+      }
+      if (lp) {
+        lp.href = 'https://coach1973.github.io/jarvis-blueprint/';
+        lp.target = '_blank';
+        lp.rel = 'noopener';
+      }
+    }
+
+    async function parseJsonSafe(res) {
+      const raw = await res.text();
+      let data = null;
+      try {
+        data = raw ? JSON.parse(raw) : null;
+      } catch (_) {
+        data = null;
+      }
+      if (!res.ok) {
+        const msg = (data && (data.error || data.message)) || `伺服器暫時無回應（代碼 ${res.status}）`;
+        throw new Error(msg);
+      }
+      if (!data) throw new Error('後台回傳格式異常，請稍後再試');
+      return data;
+    }
+
+    function openConnectModal() {
+      renderConnectModal();
+      modalBg.classList.add('show');
+      const userInp = document.getElementById('live-login-user');
+      if (userInp) setTimeout(() => userInp.focus(), 60);
+    }
+
+    function renderConnectModal() {
+      const titleEl = document.getElementById('modal-title');
+      const mount = document.getElementById('modal-body-mount');
+      if (!titleEl || !mount) return;
+
+      if (!backendDetected) {
+        titleEl.textContent = '🔒 安全隔離・獨立體驗模式';
+        mount.innerHTML = `
+          <p style="font-size:13px;color:var(--muted);line-height:1.65;margin:0 0 12px;">
+            教練請放心！這個「領航版」完全獨立運作在 GitHub Pages，<strong>不會碰到您 Mac 裡任何正在跑的系統、資料庫、或原本的 Mac 版／Muse 版／3D 版賈維斯星球</strong>。
+          </p>
+          <div class="s-card" style="margin-bottom:14px;">
+            <div style="font-size:13px;font-weight:700;margin-bottom:6px;">想要切換到連線 Mac 的正式版：</div>
+            <div style="font-size:12px;color:var(--muted);line-height:1.6;">
+              正式連線版已獨立旁掛在 <code>https://event.bymyway.com/jarvis-navigator/</code>，登入後即可直接查詢真實宇宙總名冊並派工給 Mac 軍師。
+            </div>
+          </div>
+          <button type="button" id="btn-modal-ok" class="btn-go" style="width:100%;">知道了，繼續體驗！</button>
+        `;
+        const okBtn = document.getElementById('btn-modal-ok');
+        if (okBtn) okBtn.addEventListener('click', () => modalBg.classList.remove('show'));
+        return;
+      }
+
+      if (!liveConnected) {
+        titleEl.textContent = '🔑 登入大樹教練・真機領航版';
+        mount.innerHTML = `
+          <p style="font-size:13px;color:var(--muted);line-height:1.65;margin:0 0 12px;">
+            已偵測到您的 Mac 正式後台（共 <strong>${liveHealthData ? liveHealthData.catalog_total : ''}</strong> 筆宇宙總名冊）。請登入大樹教練帳號，這台裝置登入一次可記住一年，之後打開就能直接動嘴派工給背景軍師。
+          </p>
+          <form id="live-login-form" style="display:flex;flex-direction:column;gap:9px;">
+            <input type="text" id="live-login-user" class="login-field" placeholder="請輸入教練帳號" autocomplete="username" required />
+            <input type="password" id="live-login-pass" class="login-field" placeholder="請輸入密碼" autocomplete="current-password" required />
+            <div id="live-login-err" class="login-err"></div>
+            <button type="submit" id="btn-live-login" class="btn-go" style="width:100%;">🔓 立即登入真機後台</button>
+          </form>
+        `;
+        const form = document.getElementById('live-login-form');
+        form.addEventListener('submit', async e => {
+          e.preventDefault();
+          const errEl = document.getElementById('live-login-err');
+          const subBtn = document.getElementById('btn-live-login');
+          const user = document.getElementById('live-login-user').value.trim();
+          const password = document.getElementById('live-login-pass').value;
+          errEl.textContent = '';
+          subBtn.disabled = true;
+          subBtn.textContent = '⏳ 驗證身分中...';
+          try {
+            const res = await fetch('/api/jarvis/login', {
+              method: 'POST',
+              credentials: 'include',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ user, password })
+            });
+            const d = await parseJsonSafe(res);
+            if (!d.ok) throw new Error(d.error || '登入失敗');
+            await probeLiveBackend();
+            modalBg.classList.remove('show');
+            switchSideTab('jarvis');
+            document.getElementById('side-jarvis').innerHTML = `
+              <div class="s-card" style="border-color:var(--ok);background:var(--ok-soft);">
+                <div style="font-size:13px;font-weight:800;color:var(--ok);margin-bottom:4px;">🟢 已登入大樹教練正式後台</div>
+                <div style="font-size:13px;line-height:1.55;">現在在底下直接說話或打字，系統就會從您的真實宇宙總名冊幫您定位，點確認立刻派給 Mac 背景軍師！</div>
+              </div>
+            `;
+          } catch (err) {
+            errEl.textContent = err.message || '帳號或密碼不對，請再試一次';
+            subBtn.disabled = false;
+            subBtn.textContent = '🔓 立即登入真機後台';
+          }
+        });
+        return;
+      }
+
+      const d = liveHealthData || {};
+      const diskSummary = (d.disks || []).map(x => `${escapeHtml(x.name)}：已用 ${x.pct}%（${x.used}/${x.total} GB）`).join('<br />') || '讀取中';
+      titleEl.textContent = '🟢 已連線 Mac 正式後台';
+      mount.innerHTML = `
+        <p style="font-size:13px;color:var(--muted);line-height:1.65;margin:0 0 12px;">
+          您目前已用大樹教練身分連線到 Mac 正式總控台，任何下達並確認的指令都會交給 Mac 背景軍師執行，完工同步傳送 Telegram 通知。
+        </p>
+        <div class="s-card" style="margin-bottom:14px;font-size:12.5px;line-height:1.7;">
+          <div><strong>宇宙總名冊：</strong>${d.catalog_total || 0} 筆（更新於 ${escapeHtml(d.catalog_built_at || '剛才')}）</div>
+          <div><strong>目前黃燈：</strong>${typeof d.yellow_count === 'number' ? d.yellow_count : 0} 處｜<strong>Mac 溫度：</strong>${d.mac_temp != null ? d.mac_temp + '°C' : '讀取中'}</div>
+          <div style="color:var(--muted);margin-top:4px;">${diskSummary}</div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" id="btn-modal-ok" class="btn-go" style="flex:1;">繼續使用</button>
+          <button type="button" id="btn-live-logout" class="btn-alt">🚪 登出</button>
+        </div>
+      `;
+      const okBtn = document.getElementById('btn-modal-ok');
+      if (okBtn) okBtn.addEventListener('click', () => modalBg.classList.remove('show'));
+      const outBtn = document.getElementById('btn-live-logout');
+      if (outBtn) {
+        outBtn.addEventListener('click', async () => {
+          try {
+            await fetch('/api/jarvis/logout', { method: 'POST', credentials: 'include' });
+          } catch (_) {}
+          await probeLiveBackend();
+          modalBg.classList.remove('show');
+        });
+      }
+    }
+
+    function handleYellowButtonClick() {
+      if (!backendDetected) {
+        triggerCommand('今天哪裡亮黃燈？可以自己修的幫我處理掉');
+        return;
+      }
+      setMode('galaxy');
+      switchSideTab('jarvis');
+      const box = document.getElementById('side-jarvis');
+      if (!liveYellowItems.length) {
+        box.innerHTML = `
+          <div class="s-card" style="border-color:var(--ok);background:var(--ok-soft);">
+            <div style="font-size:13px;font-weight:800;color:var(--ok);margin-bottom:4px;">🟢 目前全星系 0 處黃燈</div>
+            <div style="font-size:13px;line-height:1.55;">Mac 主控台回報所有模組目前都健康運行中，沒有待修黃燈。</div>
+          </div>
+        `;
+        return;
+      }
+      box.innerHTML = `
+        <div class="s-card" style="border-color:var(--warn);background:var(--warn-soft);">
+          <div class="s-card-title" style="color:var(--warn);">🟡 Mac 即時偵測到 ${liveYellowItems.length} 處真實黃燈</div>
+          <p class="s-desc" style="margin-top:4px;">以下為 Mac 主控台此刻的即時健康檢查結果：</p>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
+            ${liveYellowItems.map((it, idx) => `
+              <div style="padding:9px 11px;border-radius:10px;background:var(--panel-solid);border:1px solid var(--border);">
+                <div style="font-size:13px;font-weight:700;">${idx + 1}. ${escapeHtml(it.name || '系統項目')}</div>
+                <div style="font-size:12px;color:var(--muted);margin-top:3px;line-height:1.5;">${escapeHtml(it.note || '需進一步檢查')}</div>
+              </div>
+            `).join('')}
+          </div>
+          <div style="margin-top:12px;">
+            ${liveConnected
+              ? `<button type="button" class="btn-go" id="btn-fix-live-yellow" style="width:100%;">🛠️ 請 Mac 背景軍師巡檢並清修黃燈</button>`
+              : `<button type="button" class="btn-go" id="btn-login-for-yellow" style="width:100%;">🔑 登入正式站後一鍵派軍師清修</button>`}
+          </div>
+        </div>
+      `;
+      const fixBtn = document.getElementById('btn-fix-live-yellow');
+      if (fixBtn) {
+        fixBtn.addEventListener('click', () => {
+          const summary = liveYellowItems.map(x => `${x.name}（${x.note}）`).join('；');
+          triggerCommand(`今天系統有 ${liveYellowItems.length} 處黃燈：${summary}。可以安全自動修的幫我處理掉，需要我決定的列成白話清單。`);
+        });
+      }
+      const loginBtn = document.getElementById('btn-login-for-yellow');
+      if (loginBtn) loginBtn.addEventListener('click', openConnectModal);
+    }
+
     async function probeLiveBackend() {
       // 只在非 github.io 網域（例如 event.bymyway.com 或 localhost）才探測真實後台
       if (location.hostname.endsWith('github.io')) return;
@@ -2154,12 +2382,35 @@
         if (!res.ok) return;
         const data = await res.json();
         if (!data || !data.ok) return;
+        backendDetected = true;
         liveConnected = Boolean(data.authed);
+        liveHealthData = data;
+        liveYellowItems = Array.isArray(data.yellow_items) ? data.yellow_items : [];
+
         const btnConn = document.getElementById('btn-connect');
         if (btnConn) {
           btnConn.textContent = liveConnected
             ? `🟢 真機連線（${data.catalog_total} 筆）`
             : `🔑 已接後台（待登入）`;
+        }
+        const subEl = document.getElementById('brand-sub');
+        if (subEl) {
+          subEl.textContent = liveConnected
+            ? '直覺聯動駕駛艙（已連線 Mac 真機）'
+            : '直覺聯動駕駛艙（已接後台・待登入）';
+        }
+        // 同步真實 Mac 硬碟空間與溫度
+        const macChip = document.getElementById('chip-mac-ssd');
+        const extChip = document.getElementById('chip-ext-ssd');
+        if (Array.isArray(data.disks) && data.disks.length > 0 && macChip) {
+          const d0 = data.disks[0];
+          const tempStr = (data.mac_temp !== null && data.mac_temp !== undefined) ? `・${data.mac_temp}°C` : '';
+          macChip.innerHTML = `<span class="pulse-dot"></span> Mac SSD ${d0.pct}%${tempStr}`;
+          if (data.disks.length > 1 && extChip) {
+            extChip.textContent = `外接 ${data.disks[1].pct}%`;
+          }
+        } else if (data.mac_temp !== null && data.mac_temp !== undefined && macChip) {
+          macChip.innerHTML = `<span class="pulse-dot"></span> Mac ${data.mac_temp}°C`;
         }
         // 更新八大星系真實筆數與黃燈數
         if (data.planets) {
@@ -2176,6 +2427,14 @@
           yellowCount = data.yellow_count;
           const yb = document.getElementById('btn-yellow');
           yb.textContent = yellowCount > 0 ? `🟡 ${yellowCount} 處黃燈` : '🟢 0 處黃燈';
+          yb.classList.toggle('chip-warn', yellowCount > 0);
+          if (yellowCount === 0) {
+            yb.style.color = 'var(--ok)';
+            yb.style.borderColor = 'var(--ok)';
+          } else {
+            yb.style.color = '';
+            yb.style.borderColor = '';
+          }
         }
       } catch (_) {
         // 找不到後台就靜默留在安全體驗模式
@@ -2203,25 +2462,35 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ message: text })
         });
-        const data = await r.json();
+        const data = await parseJsonSafe(r);
         if (!data.ok) throw new Error(data.error || '查詢失敗');
 
+        const isLowConf = Boolean(data.low_confidence);
         const cands = (data.candidates || []).map(c => ({
           raw: c,
-          icon: c.planet_icon || '🪐',
-          tag: `${c.planet_name || '大樹宇宙'}・真實名冊`,
+          icon: isLowConf ? '🔎' : (c.planet_icon || '🪐'),
+          tagClass: isLowConf ? 'tag-warn' : 'tag-gold',
+          tag: isLowConf
+            ? `⚠️ 弱比對候選・${c.planet_name || '大樹宇宙'}`
+            : `${c.planet_name || '大樹宇宙'}・真實名冊`,
           title: c.title,
           meta: c.url || c.source || '',
           preview: c.summary || c.title,
           rippleNote: data.sensitive_warning
             ? `⚠️ ${data.sensitive_warning}`
-            : `點下確認後將由 Mac 背景軍師執行，並自動刷新宇宙總名冊。`
+            : (isLowConf
+              ? '系統未找到完全同名的頁面，這是最接近的參考；若不是它，直接點確認也能讓背景軍師深入系統幫您找。'
+              : '點下確認後將由 Mac 背景軍師執行，並自動刷新宇宙總名冊。')
         }));
         if (!cands.length) {
           cands.push({
             raw: { planet: data.inferred_planet, planet_name: data.inferred_planet_name, title: data.inferred_planet_name },
-            icon: '🛸', tag: data.inferred_planet_name, title: `交辦給「${data.inferred_planet_name}」`,
-            meta: '直接轉交背景軍師判斷執行', preview: text,
+            icon: '🛸',
+            tagClass: isLowConf ? 'tag-warn' : 'tag-gold',
+            tag: isLowConf ? `⚠️ 需軍師深入查・${data.inferred_planet_name}` : data.inferred_planet_name,
+            title: `交辦給「${data.inferred_planet_name}」`,
+            meta: '直接轉交背景軍師判斷執行',
+            preview: text,
             rippleNote: data.sensitive_warning ? `⚠️ ${data.sensitive_warning}` : '確認後即時顯示 4 步進度。'
           });
         }
@@ -2240,7 +2509,7 @@
         currentCandidateIdx = 0;
         renderJarvisConfirm(text, liveSc);
       } catch (err) {
-        box.innerHTML = `<div class="bubble-u">${escapeHtml(text)}</div><div class="bubble-j">⚠️ 連線後台時遇到狀況（${escapeHtml(err.message)}），已先切換回安全示範回應。</div>`;
+        box.innerHTML = `<div class="bubble-u">${escapeHtml(text)}</div><div class="bubble-j">⚠️ 連線後台時遇到狀況（${escapeHtml(err.message)}），請稍後重試或確認登入狀態。</div>`;
       }
     };
 
@@ -2287,27 +2556,38 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ message: sc.userText, target: chosen ? chosen.raw : {} })
         });
-        const data = await r.json();
+        const data = await parseJsonSafe(r);
         if (!data.ok) throw new Error(data.error || '派工失敗');
         let task = data.task;
         paintTask(task);
 
-        // 事件驅動長輪詢（後台一步完成立刻回傳，不做空轉）
+        // 事件驅動長輪詢（最多等 80 輪 ≈ 26 分鐘，對齊後台 25 分鐘上限）
         let guard = 0;
-        while (task.status !== 'done' && task.status !== 'failed' && guard < 40) {
+        while (task.status !== 'done' && task.status !== 'failed' && guard < 80) {
           guard++;
           const wr = await fetch(`/api/jarvis-v2/wait?tid=${encodeURIComponent(task.id)}&since_step=${task.current_step || 0}`, { credentials: 'include' });
-          const wd = await wr.json();
+          const wd = await parseJsonSafe(wr);
           if (wd.ok && wd.task) {
             task = wd.task;
             paintTask(task);
           }
         }
-        if (btn) btn.textContent = task.status === 'done' ? '✅ Mac 軍師已完成' : '⚠️ 未全部完成';
+        const stillRunning = task.status !== 'done' && task.status !== 'failed';
+        if (btn) {
+          btn.textContent = task.status === 'done'
+            ? '✅ Mac 軍師已完成'
+            : (stillRunning ? '⏳ 背景軍師持續執行中' : '⚠️ 未全部完成');
+        }
         const doneEl = document.createElement('div');
         doneEl.className = 's-card';
         doneEl.style.borderColor = task.status === 'done' ? 'var(--ok)' : 'var(--warn)';
-        doneEl.innerHTML = `<div style="font-size:12px;font-weight:800;margin-bottom:4px;">${task.status === 'done' ? '🎉 軍師完工回報' : '⚠️ 軍師回報'}</div><div style="font-size:13px;line-height:1.55;white-space:pre-line;">${escapeHtml(task.result || '處理結束')}</div>`;
+        const doneTitle = task.status === 'done'
+          ? '🎉 軍師完工回報'
+          : (stillRunning ? '⏳ 背景軍師仍在處理中' : '⚠️ 軍師回報');
+        const doneBody = task.result || (stillRunning
+          ? '這件任務步驟較長，背景軍師仍在 Mac 上執行，完成後會直接傳送到您的 Telegram，不用開著網頁等。'
+          : '處理結束');
+        doneEl.innerHTML = `<div style="font-size:12px;font-weight:800;margin-bottom:4px;">${doneTitle}</div><div style="font-size:13px;line-height:1.55;white-space:pre-line;">${escapeHtml(doneBody)}</div>`;
         mount.appendChild(doneEl);
       } catch (err) {
         if (btn) btn.textContent = '⚠️ 派工未送出';
