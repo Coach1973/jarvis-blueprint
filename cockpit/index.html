@@ -1713,11 +1713,107 @@
       return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
     }
 
-    function pickScenario(text) {
+    function normalizeVoiceText(s) {
+      const pairs = [
+        ['真心峰會', '真鑫分會'], ['真心分會', '真鑫分會'], ['真心', '真鑫'],
+        ['南藝大', '南應大'], ['海比干', '海餅乾'], ['海濱幹', '海餅乾'],
+        ['散繩', '傘繩'], ['閃神', '傘繩'], ['電報', 'Telegram'], ['克勞德', 'Claude']
+      ];
+      let out = s;
+      for (const [a, b] of pairs) out = out.split(a).join(b);
+      return out;
+    }
+
+    function pickScenario(rawText) {
+      const text = normalizeVoiceText(rawText);
+      // 1. 只有真正命中高風險字眼時，才啟動安全煞車（絕不當預設值！）
+      const safetySc = SCENARIOS.find(s => s.id === 'safety');
+      if (safetySc && safetySc.match.test(text)) return safetySc;
+
+      // 2. 先比對 5 組完整互動示範劇本（排除 safety）
       for (const sc of SCENARIOS) {
+        if (sc.id === 'safety') continue;
         if (sc.match.test(text)) return sc;
       }
-      return SCENARIOS[0];
+
+      // 3. 智慧掃描八大星系＋31 個子系統，針對教練自由講的話動態組成誠實確認卡
+      const low = text.toLowerCase();
+      let bestPlanet = null;
+      let bestChild = null;
+      let bestScore = 0;
+
+      const extraHints = {
+        bni: ['bni', '分會', '商務', '引薦', '會議', '夥伴圖', '產業'],
+        talent: ['名片', '導師', '天團', '顧問', '人才', '軍火庫', '夥伴', '品牌'],
+        bigtree: ['演講', '講座', '開課', '行程', '預約', '發票', '統編', '簽到', '場次', '名單'],
+        assoc: ['協會', '校友', '榮樹下', '公益', '理監事', '社團', '路跑'],
+        jiesheng: ['結繩', '傘繩', '曜董', '影片', '領導'],
+        ai: ['小龍蝦', '軍師', 'muse', '赫米斯', 'line', 'telegram', '分身', '佩佩', '孔大哥', '記憶', '之前講過', '查舊話'],
+        workflow: ['貼紙', '漫畫', '互動', '教材', 'sop', '流程', '自動', '設定', '系統'],
+        works: ['作品', '網頁', '網站', '入口', '總覽', '改', '簡報', '文章', '文案', '企劃']
+      };
+
+      for (const p of PLANETS) {
+        let pScore = 0;
+        const pHay = `${p.name} ${p.short} ${p.desc}`.toLowerCase();
+        for (const kw of (extraHints[p.id] || [])) {
+          if (low.includes(kw)) pScore += 5;
+        }
+        // 比對中文 2 字片
+        for (let i = 0; i < text.length - 1; i++) {
+          const bi = text.slice(i, i + 2);
+          if (/^[\u4e00-\u9fff]{2}$/.test(bi) && pHay.includes(bi)) pScore += 2;
+        }
+        for (const ch of p.children) {
+          let cScore = pScore;
+          const cHay = `${ch.name} ${ch.sub}`.toLowerCase();
+          for (let i = 0; i < text.length - 1; i++) {
+            const bi = text.slice(i, i + 2);
+            if (/^[\u4e00-\u9fff]{2}$/.test(bi) && cHay.includes(bi)) cScore += 4;
+          }
+          if (cScore > bestScore) {
+            bestScore = cScore;
+            bestPlanet = p;
+            bestChild = ch;
+          }
+        }
+        if (pScore > bestScore) {
+          bestScore = pScore;
+          bestPlanet = p;
+          bestChild = null;
+        }
+      }
+
+      const matched = bestPlanet || PLANETS.find(p => p.id === 'ai') || PLANETS[0];
+      const ripple = [matched.id, ...(matched.linksTo || ['workflow', 'works']).slice(0, 2)];
+      const targetTitle = bestChild ? `${matched.name}・${bestChild.name}` : `${matched.name}（交給背景軍師處理）`;
+      const targetMeta = bestChild
+        ? `${bestChild.sub}｜體驗版動態歸類`
+        : `體驗版目前未接真 AI 大腦；真機版將直接從 352 筆總名冊與大樹大腦查辦`;
+
+      return {
+        id: 'dynamic-demo',
+        planetId: matched.id,
+        ripplePlanets: [...new Set(ripple)],
+        intro: `教練，我聽懂您的需求「${text}」，先幫您歸類在【${matched.name}】！先提醒：這頁目前是純前端「安全體驗版」（還沒接上 Mac 真 AI 大腦），等 Mac 軍師掛上真機版後就會真的幫您執行：`,
+        candidates: [
+          {
+            icon: '🛸',
+            tag: `${matched.name}・體驗版歸類`,
+            title: targetTitle,
+            meta: targetMeta,
+            preview: `您的原話：「${text}」`,
+            rippleNote: `接上 Mac 真機版（/jarvis-navigator/）後，點確認就會直接啟動背景軍師處理並回傳 1/4→4/4 真進度。`
+          }
+        ],
+        steps: [
+          { t: `鎖定「${targetTitle}」並讀取相關歷史紀錄與檔案`, sub: '體驗版流程示範' },
+          { t: `背景軍師依您的要求處理：「${text.slice(0, 28)}${text.length > 28 ? '…' : ''}」`, sub: '真機版由 Mac 軍師實作' },
+          { t: '自動執行品質與繁體中文自檢', sub: '品質把關' },
+          { t: '刷新宇宙總名冊並回傳結果到 Telegram', sub: '牽一髮動全身收尾' }
+        ],
+        done: `體驗版演練完成！這句「${text}」在接上 Mac 真機版（/jarvis-navigator/）之後，就會真的派給 Mac 軍師與 AI 大腦幫您辦到好，而不會只是模擬動畫喔！`
+      };
     }
 
     function triggerCommand(rawText) {
