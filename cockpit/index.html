@@ -1939,27 +1939,85 @@
     });
 
     const voiceBtn = document.getElementById('btn-voice');
+    const cmdInput = document.getElementById('cmd-input');
+    const defaultPlaceholder = cmdInput.placeholder;
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (SpeechRec) {
       const rec = new SpeechRec();
       rec.lang = 'zh-TW';
-      rec.interimResults = false;
-      rec.onstart = () => voiceBtn.classList.add('listening');
-      rec.onend = () => voiceBtn.classList.remove('listening');
+      rec.continuous = true;
+      rec.interimResults = true;
+
+      let voiceActive = false;
+      let voiceFinal = '';
+      let voiceInterim = '';
+
+      function setVoiceUI(active) {
+        voiceBtn.classList.toggle('listening', active);
+        voiceBtn.textContent = active ? '⏹️' : '🎙️';
+        voiceBtn.title = active ? '說完了，再按一下停止並送出' : '按一下開始說話，說完再按一下停止';
+        cmdInput.placeholder = active
+          ? '🎙️ 正在聽您說話，中間停頓沒關係…說完再按一下 ⏹️ 停止'
+          : defaultPlaceholder;
+      }
+
+      rec.onstart = () => setVoiceUI(true);
+
       rec.onresult = e => {
-        const transcript = e.results[0][0].transcript;
-        document.getElementById('cmd-input').value = transcript;
-        triggerCommand(transcript);
+        let addedFinal = '';
+        let interim = '';
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          const piece = e.results[i][0].transcript;
+          if (e.results[i].isFinal) addedFinal += piece;
+          else interim += piece;
+        }
+        if (addedFinal) voiceFinal += addedFinal;
+        voiceInterim = interim;
+        cmdInput.value = (voiceFinal + voiceInterim).trim();
       };
+
+      rec.onerror = e => {
+        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+          voiceActive = false;
+          setVoiceUI(false);
+          cmdInput.placeholder = '瀏覽器未允許麥克風權限，請改用鍵盤或您習慣的語音輸入';
+        }
+      };
+
+      rec.onend = () => {
+        if (voiceActive) {
+          // 停頓時瀏覽器若自動暫停，只要教練還沒按停止就無縫續聽，不搶先送出
+          try { rec.start(); } catch (_) { voiceActive = false; setVoiceUI(false); }
+        } else {
+          setVoiceUI(false);
+          const fullText = cmdInput.value.trim();
+          if (fullText) {
+            triggerCommand(fullText);
+            cmdInput.value = '';
+          }
+          voiceFinal = '';
+          voiceInterim = '';
+        }
+      };
+
+      voiceBtn.title = '按一下開始說話，說完再按一下停止';
       voiceBtn.addEventListener('click', () => {
-        try { rec.start(); } catch (_) {}
+        if (!voiceActive) {
+          voiceActive = true;
+          voiceFinal = cmdInput.value.trim() ? (cmdInput.value.trim() + ' ') : '';
+          voiceInterim = '';
+          setVoiceUI(true);
+          try { rec.start(); } catch (_) {}
+        } else {
+          voiceActive = false;
+          try { rec.stop(); } catch (_) {}
+        }
       });
     } else {
-      voiceBtn.title = '此瀏覽器不支援直接語音輸入，請直接打字或用手機鍵盤麥克風';
+      voiceBtn.title = '此瀏覽器不支援直接語音輸入，請使用您習慣的語音輸入或打字';
       voiceBtn.addEventListener('click', () => {
-        const inp = document.getElementById('cmd-input');
-        inp.focus();
-        inp.placeholder = '請直接用鍵盤麥克風或打字告訴賈維斯...';
+        cmdInput.focus();
+        cmdInput.placeholder = '請直接用您習慣的語音輸入或打字告訴賈維斯...';
       });
     }
 
