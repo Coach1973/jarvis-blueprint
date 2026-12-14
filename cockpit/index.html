@@ -2626,5 +2626,15 @@
       }
     });
   </script>
+<script>
+/* 體驗版提醒：github.io 這頁沒有連到 Mac，下的指令不會送到軍師（教練 12/14 誤以為已送出） */
+(function () {
+  if (!/github\.io$/.test(location.hostname)) return;
+  var d = document.createElement('div');
+  d.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:99999;background:#b3261e;color:#fff;font-size:15px;line-height:1.5;padding:10px 14px;text-align:center';
+  d.innerHTML = '⚠️ 這是「體驗版」，說的話不會送到 Mac 軍師。要真的派工請用 <a href="https://event.bymyway.com/jarvis-navigator/" style="color:#fff;font-weight:700;text-decoration:underline">真機領航版（點這裡）</a>';
+  document.body.appendChild(d); document.body.style.paddingTop = '56px';
+})();
+</script>
 </body>
 </html>
